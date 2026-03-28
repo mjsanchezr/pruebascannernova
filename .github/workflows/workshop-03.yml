@@ -1,0 +1,61 @@
+name: 'Workshop 03 — Torre de Control Meteorológica'
+
+on:
+  push:
+    branches:
+      - 'feature/workshop-03-*'
+    paths:
+      - 'workshops/workshop-03/**'
+
+jobs:
+  grade:
+    name: 'Auto-corrección Taller 03'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download grading script
+        id: download
+        run: |
+          mkdir -p .grading
+          HTTP_CODE=$(curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/workshop-03.js \
+            -w "%{http_code}" \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/workshop-03/structure.js" \
+            || true)
+
+          if [ "$HTTP_CODE" != "200" ] || [ ! -s .grading/workshop-03.js ]; then
+            echo "available=false" >> $GITHUB_OUTPUT
+            echo "::notice::Los tests de Workshop 03 aún no están disponibles."
+          else
+            echo "available=true" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Install test dependencies
+        if: steps.download.outputs.available == 'true'
+        run: npm install --no-save cheerio
+
+      - name: Run grading
+        if: steps.download.outputs.available == 'true'
+        id: grading
+        run: node .grading/workshop-03.js
+
+      - name: Summary
+        run: |
+          if [ "${{ steps.download.outputs.available }}" != "true" ]; then
+            echo "## 🛫 Taller 03" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "Los tests de este taller aún no están disponibles. Se publicarán junto al enunciado." >> $GITHUB_STEP_SUMMARY
+          else
+            SCORE=${{ steps.grading.outputs.score || '0' }}
+            echo "## 🛫 Taller 03 — Resultado" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "**Puntaje: ${SCORE}/20**" >> $GITHUB_STEP_SUMMARY
+          fi

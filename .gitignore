@@ -1,0 +1,18 @@
+# OS
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+**/.history
+
+# Node (only present if students install tools locally)
+node_modules/
+package-lock.json
+pnpm-lock.yaml
+.pnpm-store/

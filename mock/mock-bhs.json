@@ -1,0 +1,182 @@
+[
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567001",
+        "flightId": "NV-101",
+        "isRush": false,
+        "ttl": 120000,
+        "passenger": { "name": "María Rodríguez", "pnr": "X7B9Q2", "destination": "BOG" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gTm8gdGhyZWF0cyBkZXRlY3RlZC4=",
+        "rfidEpc": "a1b2c3d4e5f6a1b2c3d4e5f6"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567002",
+        "flightId": "NV-101",
+        "isRush": false,
+        "ttl": 90000,
+        "passenger": { "name": "Carlos Hernández", "pnr": "M3K8P1", "destination": "BOG" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gU3RhbmRhcmQgbHVnZ2FnZS4=",
+        "rfidEpc": "b2c3d4e5f6a7b2c3d4e5f6a7"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567003",
+        "flightId": "NV-205",
+        "isRush": true,
+        "ttl": 45000,
+        "passenger": { "name": "Ana Martínez", "pnr": "R9W2L5", "destination": "MIA" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gUnVzaCBiYWcgLSBwcmlvcml0eS4=",
+        "rfidEpc": "c3d4e5f6a7b8c3d4e5f6a7b8"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567004",
+        "flightId": "NV-205",
+        "isRush": false,
+        "ttl": 120000,
+        "passenger": { "name": "Pedro López", "pnr": "T4N6J8", "destination": "MIA" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gT3ZlcnNpemVkIGl0ZW0uIA==",
+        "rfidEpc": "d4e5f6a7b8c9d4e5f6a7b8c9"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567005",
+        "flightId": "NV-310",
+        "isRush": false,
+        "ttl": 150000,
+        "passenger": { "name": "Lucía Fernández", "pnr": "H7F3Q9", "destination": "MAD" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gRnJhZ2lsZSBpdGVtcy4=",
+        "rfidEpc": "e5f6a7b8c9d0e5f6a7b8c9d0"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567006",
+        "flightId": "NV-310",
+        "isRush": false,
+        "ttl": 150000,
+        "passenger": { "name": "Diego Morales", "pnr": "V2X8K4", "destination": "MAD" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gRHVhbCBjaGVjay1pbi4=",
+        "rfidEpc": "f6a7b8c9d0e1f6a7b8c9d0e1"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567007",
+        "flightId": "NV-310",
+        "isRush": true,
+        "ttl": 40000,
+        "passenger": { "name": "Valentina Díaz", "pnr": "L5M9N2", "destination": "MAD" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gVklQIHJ1c2ggYmFnLg==",
+        "rfidEpc": "a7b8c9d0e1f2a7b8c9d0e1f2"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567008",
+        "flightId": "NV-422",
+        "isRush": false,
+        "ttl": 100000,
+        "passenger": { "name": "Andrés García", "pnr": "P8R1S6", "destination": "MEX" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gQ29ubmVjdGluZyBmbGlnaHQu",
+        "rfidEpc": "b8c9d0e1f2a3b8c9d0e1f2a3"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567009",
+        "flightId": "NV-422",
+        "isRush": false,
+        "ttl": 100000,
+        "passenger": { "name": "Sofía Ramírez", "pnr": "W6Y3Z7", "destination": "MEX" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gU3RhbmRhcmQu",
+        "rfidEpc": "c9d0e1f2a3b4c9d0e1f2a3b4"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567010",
+        "flightId": "NV-518",
+        "isRush": false,
+        "ttl": 180000,
+        "passenger": { "name": "Gabriel Torres", "pnr": "A4C7E0", "destination": "LIM" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gTG9uZy1oYXVsIGZsaWdodC4=",
+        "rfidEpc": "d0e1f2a3b4c5d0e1f2a3b4c5"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567011",
+        "flightId": "NV-518",
+        "isRush": true,
+        "ttl": 50000,
+        "passenger": { "name": "Isabella Vargas", "pnr": "B5D8F1", "destination": "LIM" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gTGF0ZSBjaGVjay1pbi4=",
+        "rfidEpc": "e1f2a3b4c5d6e1f2a3b4c5d6"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567012",
+        "flightId": "NV-615",
+        "isRush": false,
+        "ttl": 110000,
+        "passenger": { "name": "Sebastián Rojas", "pnr": "G2H5J8", "destination": "PTY" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gVHJhbnNpdCBwYXNzZW5nZXIu",
+        "rfidEpc": "f2a3b4c5d6e7f2a3b4c5d6e7"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567013",
+        "flightId": "NV-615",
+        "isRush": false,
+        "ttl": 110000,
+        "passenger": { "name": "Camila Mendoza", "pnr": "K9L3M6", "destination": "PTY" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gRmFtaWx5IHRyaXAu",
+        "rfidEpc": "a3b4c5d6e7f8a3b4c5d6e7f8"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567014",
+        "flightId": "NV-101",
+        "isRush": false,
+        "ttl": 120000,
+        "passenger": { "name": "Mateo Castillo", "pnr": "N1P4Q7", "destination": "BOG" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gQnVzaW5lc3MgY2xhc3Mu",
+        "rfidEpc": "b4c5d6e7f8a9b4c5d6e7f8a9"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567015",
+        "flightId": "NV-730",
+        "isRush": false,
+        "ttl": 130000,
+        "passenger": { "name": "Daniela Ortiz", "pnr": "S0T3U6", "destination": "GRU" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gSGVhdnkgbHVnZ2FnZS4=",
+        "rfidEpc": "c5d6e7f8a9b0c5d6e7f8a9b0"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567016",
+        "flightId": "NV-730",
+        "isRush": false,
+        "ttl": 130000,
+        "passenger": { "name": "Alejandro Peña", "pnr": "V9W2X5", "destination": "GRU" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gU3BvcnRzIGVxdWlwbWVudC4=",
+        "rfidEpc": "d6e7f8a9b0c1d6e7f8a9b0c1"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567017",
+        "flightId": "NV-205",
+        "isRush": false,
+        "ttl": 90000,
+        "passenger": { "name": "Mariana Ríos", "pnr": "Y8Z1A4", "destination": "MIA" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gRHV0eSBmcmVlIGl0ZW1zLg==",
+        "rfidEpc": "e7f8a9b0c1d2e7f8a9b0c1d2"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567018",
+        "flightId": "NV-422",
+        "isRush": true,
+        "ttl": 35000,
+        "passenger": { "name": "Tomás Acosta", "pnr": "B7C0D3", "destination": "MEX" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gVXJnZW50IHRyYW5zZmVyLg==",
+        "rfidEpc": "f8a9b0c1d2e3f8a9b0c1d2e3"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567019",
+        "flightId": "NV-518",
+        "isRush": false,
+        "ttl": 180000,
+        "passenger": { "name": "Paula Gutiérrez", "pnr": "E6F9G2", "destination": "LIM" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gTXVzaWNhbCBpbnN0cnVtZW50Lg==",
+        "rfidEpc": "a9b0c1d2e3f4a9b0c1d2e3f4"
+    },
+    {
+        "id": "bag-a1b2c3d4-e5f6-7890-abcd-ef1234567020",
+        "flightId": "NV-615",
+        "isRush": false,
+        "ttl": 110000,
+        "passenger": { "name": "Nicolás Herrera", "pnr": "H5J8K1", "destination": "PTY" },
+        "payload": "VGVybWluYWwgTm92YSAtIFNjYW4gUmVzdWx0OiBDTEVBUi4gRGlwbG9tYXRpYyBwb3VjaC4=",
+        "rfidEpc": "b0c1d2e3f4a5b0c1d2e3f4a5"
+    }
+]

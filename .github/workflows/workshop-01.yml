@@ -1,0 +1,50 @@
+name: 'Workshop 01 — Manual del Nuevo Operador'
+
+on:
+  push:
+    branches:
+      - 'feature/workshop-01-*'
+    paths:
+      - 'workshops/workshop-01/**'
+
+jobs:
+  grade:
+    name: 'Auto-corrección Taller 01'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download grading script
+        run: |
+          mkdir -p .grading
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/workshop-01.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/workshop-01/structure.js"
+
+          if [ ! -s .grading/workshop-01.js ]; then
+            echo "::error::No se pudo descargar el script de corrección."
+            exit 1
+          fi
+
+      - name: Install test dependencies
+        run: npm install --no-save cheerio
+
+      - name: Run grading
+        id: grading
+        run: node .grading/workshop-01.js
+
+      - name: Summary
+        run: |
+          SCORE=${{ steps.grading.outputs.score || '0' }}
+          echo "## 🛫 Taller 01 — Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Puntaje de estructura: ${SCORE}/12**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "_Evaluación automática. El profesor puede ajustar ±2 puntos por calidad subjetiva._" >> $GITHUB_STEP_SUMMARY
