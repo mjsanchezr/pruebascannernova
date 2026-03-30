@@ -8,7 +8,7 @@
 | --- | --- |
 | **Nombre** | Mario José Sánchez Rodríguez
 | **Cédula** | V-30496689
-| **Correo** | [EMAIL_ADDRESS]
+| **Correo** | mjsanchez.24@est.ucab.edu.ve
 | **Login M7** | mjsanchez.24
 | **GitHub** | mjsanchezr
 | **Rango** | 🎓 Pasante de Operaciones
