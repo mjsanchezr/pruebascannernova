@@ -1,11 +1,78 @@
 <!doctype html>
 <html lang="es-VE">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Terminal Nova — Manual del Nuevo Operador</title>
-  </head>
-  <body>
-    <!-- TODO: Implementar Bienvenida y Estructura Organizacional -->
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal Nova — Manual del Nuevo Operador</title>
+</head>
+
+<body>
+  <!-- Se uso <header> porque este es el "banner" o cabecera principal que identifica al sitio y al documento -->
+  <header>
+    <h1>Terminal Nova: Manual del Nuevo Operador</h1>
+  </header>
+
+  <!-- Se uso <nav> porque es vital aquí para la navegación principal. No use una lista simple en un div porque este es un landmark de navegación -->
+  <nav aria-label="Navegación principal del manual">
+    <ul>
+      <li><a href="index.html" aria-current="page">Inicio</a></li>
+      <li><a href="registration.html">Registro de Pasajeros</a></li>
+      <li><a href="airline-codes.html">Códigos de Aerolíneas</a></li>
+    </ul>
+  </nav>
+
+  <!-- <main> contiene el contenido único que no se repite en otras paginas. -->
+  <main>
+    <!-- Cada <section> debe tener un encabezado (h2) que defina su tema -->
+    <section id="bienvenida">
+      <h2>Bienvenidos a la Excelencia</h2>
+      <p>
+        Bienvenido a <strong>Terminal Nova</strong>, el centro logístico más avanzado de la región. Como nuevo operador,
+        eres la pieza fundamental que garantiza que miles de sueños despeguen y aterricen de forma segura cada día.
+      </p>
+
+      <!-- Usé <figure> para asociar semánticamente la imagen con su descripción -->
+      <figure>
+        <img src="terminal-overview.png"
+          alt="Vista panorámica del interior de Terminal Nova, mostrando su arquitectura moderna con techos de cristal y áreas verdes integradas."
+          width="800">
+        <figcaption>Vista principal de nuestras instalaciones centrales.</figcaption>
+      </figure>
+    </section>
+
+    <section id="estructura">
+      <h2>Estructura Organizacional</h2>
+      <p>
+        Nuestra organización se divide en tres pilares clave para el éxito operacional:
+      </p>
+      <!-- Usé una lista para dar estructura de datos a la organización, no solo lo visual -->
+      <ul>
+        <li><strong>Gestión de Tráfico:</strong> Supervisión de flujos de pasajeros y tiempos de espera.</li>
+        <li><strong>Protocolo y Seguridad:</strong> Garantía de integridad para pasajeros y personal.</li>
+        <li><strong>Sistemas Nova:</strong> Soporte técnico y gestión de bases de datos de vuelo.</li>
+      </ul>
+      <p>
+        Tu rol se sitúa directamente en el nexo entre <em>Gestión de Tráfico</em> y <em>Sistemas Nova</em>.
+      </p>
+    </section>
+  </main>
+
+  <!-- Por ultimo usé <aside> para que el contenido que complementa al principal, pueda leerse de forma independiente, datos extras :) -->
+  <aside>
+    <h3>Información de Soporte Operativo</h3>
+    <p>Si necesitas asistencia inmediata durante tu turno:</p>
+    <ul>
+      <li><strong>Línea de Emergencia:</strong> Ext. 9110</li>
+      <li><strong>Soporte Técnico:</strong> soporte@terminalnova.com</li>
+      <li><strong>Horario Central:</strong> 24/7 (Turnos rotativos)</li>
+    </ul>
+  </aside>
+
+  <!-- <footer> para mostrar la información institucional y legal al final del documento -->
+  <footer>
+    <p>&copy; 2026 UCAB - Proyecto Terminal Nova. Programación Orientada a la Web.</p>
+  </footer>
+</body>
+
 </html>

@@ -1,11 +1,135 @@
 <!doctype html>
 <html lang="es-VE">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Terminal Nova — Registro del Nuevo Operador</title>
-  </head>
-  <body>
-    <!-- TODO: Implementar formulario de Registro del Nuevo Operador -->
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal Nova — Registro de Nuevo Operador</title>
+</head>
+
+<body>
+  <!-- Mantuve el <header> para que el operador sepa siempre que está dentro del ecosistema de Terminal Nova, aunque es redundante explicarlo jajaja -->
+  <header>
+    <h1>Terminal Nova: Portal de Incorporación</h1>
+  </header>
+
+  <!-- Navegación funcional. aria-label me ayudó a distinguir este nav de otros posibles landmarks de navegación, re facil esto -->
+  <nav aria-label="Navegación principal del manual">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="registration.html" aria-current="page">Registro de Pasajeros</a></li>
+      <li><a href="airline-codes.html">Códigos de Aerolíneas</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <h2>Formulario de Registro de Personal Operativo</h2>
+    <p>
+      Por favor, complete todos los campos obligatorios para formalizar su ingreso en el sistema de gestión del
+      aeropuerto.
+    </p>
+
+    <!-- El formulario no requiere action funcional, por ende utilicé una estructura semánticamente para ser extendido -->
+    <form action="#" method="post">
+
+      <!-- Usé <fieldset> para agrupar campos relacionados temáticamente. Esto ayuda a los lectores de pantalla a anunciar el contexto del grupo y se vea bonito :) -->
+      <fieldset>
+        <!-- <legend> proporciona un título visible y accesible para el grupo de campos del fieldset -->
+        <legend>Datos de Identidad y Contacto</legend>
+
+        <p>
+          <!-- El <label> se vincula explícitamente mediante el atributo 'for' y el 'id' del input. Esta es la base de la accesibilidad en formularios -->
+          <label for="nombre">Nombre Completo:</label>
+          <!-- "required" es una de las técnicas de validación nativa que impide el envío si el campo está vacío -->
+          <input type="text" id="nombre" name="nombre" placeholder="Ej: Juan Pérez" required />
+        </p>
+
+        <p>
+          <label for="correo">Correo Electrónico Institucional:</label>
+          <!-- El tipo "email" valida automáticamente que el formato del texto siga un patrón de dirección de correo válida -->
+          <input type="email" id="correo" name="correo" placeholder="usuario@terminalnova.com" required />
+        </p>
+
+        <p>
+          <label for="telefono">Teléfono de Contacto:</label>
+          <!-- El tipo "tel" optimiza el teclado en dispositivos móviles, aunque no impone un formato estricto por sí solo -->
+          <input type="tel" id="telefono" name="telefono" placeholder="+58 4XX XXXXXXX" />
+        </p>
+
+        <p>
+          <label for="nacimiento">Fecha de Nacimiento:</label>
+          <!-- "max" es otra técnica de validación: aquí aseguramos que el sistema no registre fechas futuras o de menores de edad -->
+          <input type="date" id="nacimiento" name="nacimiento" max="2008-01-01" required />
+        </p>
+      </fieldset>
+
+      <!-- Segundo grupo lógico: Información específica del puesto de trabajo -->
+      <fieldset>
+        <legend>Perfil y Asignación Laboral</legend>
+
+        <p>
+          <label for="id-operador">ID de Operador:</label>
+          <!-- Usamos "pattern" para una validación avanzada: solo permite el formato TN seguido de 4 números. Esto ahorra validaciones JS -->
+          <input type="text" id="id-operador" name="id-operador" pattern="TN-[0-9]{4}"
+            title="Formato requerido: TN-1234" placeholder="TN-0000" required />
+        </p>
+
+        <p>
+          <label for="experiencia">Años de Experiencia Previa:</label>
+          <!-- "number" con min/max restringe la entrada a un rango lógico, evitando datos absurdos o negativos -->
+          <input type="number" id="experiencia" name="experiencia" min="0" max="50" value="0" />
+        </p>
+
+        <p>
+          <label for="departamento">Departamento Asignado:</label>
+          <!-- <select> ofrece una lista cerrada de opciones, esto esideal para clasificaciones fijas -->
+          <select id="departamento" name="departamento" required>
+            <option value="" disabled selected>Seleccione una opción...</option>
+            <option value="trafico">Gestión de Tráfico</option>
+            <option value="seguridad">Protocolo y Seguridad</option>
+            <option value="sistemas">Sistemas Nova</option>
+          </select>
+        </p>
+
+        <p>
+          <!-- Para opciones excluyentes cortas, los radio buttons vinculados por el mismo "name" son semánticamente superiores, -->
+          <span>Turno Preferente:</span><br />
+          <input type="radio" id="mañana" name="turno" value="mañana" checked />
+          <label for="mañana">Mañana</label>
+
+          <input type="radio" id="tarde" name="turno" value="tarde" />
+          <label for="tarde">Tarde</label>
+
+          <input type="radio" id="noche" name="turno" value="noche" />
+          <label for="noche">Noche (Nocturno)</label>
+        </p>
+      </fieldset>
+
+      <!-- Sección de notas abiertas -->
+      <fieldset>
+        <legend>Información Adicional</legend>
+        <p>
+          <label for="comentarios">Observaciones o Requerimientos Especiales:</label><br />
+          <!-- <textarea> permite entradas multilínea, a diferencia del input de texto simple -->
+          <textarea id="comentarios" name="comentarios" rows="4" cols="50"
+            placeholder="Indique aquí cualquier dato relevante para su incorporación..."></textarea>
+        </p>
+      </fieldset>
+
+      <p>
+        <!-- Utilicé <button type="submit"> en lugar de <input type="submit"> porque el elemento button permite 
+               incluir contenido más rico (como iconos o texto estructurado) y es semánticamente una acción de control superior, es mejor y
+               el que diga lo contrario miente -->
+        <button type="submit">Finalizar Registro de Operador</button>
+      </p>
+
+    </form>
+  </main>
+
+  <!-- El footer institucional cierra cada página del manual operando como el Landmark "contentinfo" -->
+  <footer>
+    <p>&copy; 2026 UCAB - Proyecto Terminal Nova. Programación Orientada a la Web.</p>
+  </footer>
+</body>
+
 </html>

@@ -1,11 +1,189 @@
 <!doctype html>
 <html lang="es-VE">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Terminal Nova — Códigos de Aerolíneas y Destinos</title>
-  </head>
-  <body>
-    <!-- TODO: Implementar tabla de Códigos de Aerolíneas y Destinos -->
-  </body>
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminal Nova — Códigos de Aerolíneas y Destinos</title>
+</head>
+
+<body>
+  <!-- Consistencia: Usamos el mismo header que en la portada para mantener la identidad del manual -->
+  <header>
+    <h1>Terminal Nova: Referencias Operacionales</h1>
+  </header>
+
+  <!-- Navegación persistente. Marcamos el enlace actual con aria-current para accesibilidad -->
+  <nav aria-label="Navegación principal del manual">
+    <ul>
+      <li><a href="index.html">Inicio</a></li>
+      <li><a href="registration.html">Registro de Pasajeros</a></li>
+      <li><a href="airline-codes.html" aria-current="page">Códigos de Aerolíneas</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <!-- Usé <section> porque era la mejro opcion para este grupo de contenido -->
+    <section id="iata-references">
+      <h2>Códigos IATA: Aerolíneas y Destinos</h2>
+      <p>
+        Esta tabla es de consulta obligatoria para el etiquetado manual y la verificación de manifiestos de vuelo.
+      </p>
+
+      <!-- La tabla usa <caption> como su etiqueta de título, esto para usar HTML semántico -->
+      <table>
+        <caption>Relación de Aerolíneas y Destinos Principales en Terminal Nova</caption>
+        <thead>
+          <tr>
+            <!-- scope="col" le dice al programa que este (<th>) es un encabezado de columna -->
+            <th scope="col">Línea Aérea</th>
+            <th scope="col">Código IATA</th>
+            <th scope="col">Destino Principal</th>
+            <th scope="col">ID Ciudad</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <!-- scope="row" hace que la primera celda sea el encabezado de la fila -->
+            <th scope="row">American Airlines</th>
+            <td>AA</td>
+            <td>Miami</td>
+            <td>MIA</td>
+          </tr>
+          <tr>
+            <th scope="row">Iberia</th>
+            <td>IB</td>
+            <td>Madrid</td>
+            <td>MAD</td>
+          </tr>
+          <tr>
+            <th scope="row">Avianca</th>
+            <td>AV</td>
+            <td>Bogotá</td>
+            <td>BOG</td>
+          </tr>
+          <tr>
+            <th scope="row">Air France</th>
+            <td>AF</td>
+            <td>París</td>
+            <td>CDG</td>
+          </tr>
+          <tr>
+            <th scope="row">British Airways</th>
+            <td>BA</td>
+            <td>Londres</td>
+            <td>LHR</td>
+          </tr>
+          <tr>
+            <th scope="row">Lufthansa</th>
+            <td>LH</td>
+            <td>Frankfurt</td>
+            <td>FRA</td>
+          </tr>
+          <tr>
+            <th scope="row">KLM</th>
+            <td>KL</td>
+            <td>Ámsterdam</td>
+            <td>AMS</td>
+          </tr>
+          <tr>
+            <th scope="row">LATAM Airlines</th>
+            <td>LA</td>
+            <td>Santiago</td>
+            <td>SCL</td>
+          </tr>
+          <tr>
+            <th scope="row">Copa Airlines</th>
+            <td>CM</td>
+            <td>Panamá</td>
+            <td>PTY</td>
+          </tr>
+          <tr>
+            <th scope="row">Laser Airlines</th>
+            <td>QL</td>
+            <td>Caracas</td>
+            <td>CCS</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Esta sección separa lógicamente los datos de los sistemas internos, se usa lo mismo que en la primera seccion porque es lo mejor -->
+    <section id="bhs-system">
+      <h2>Clasificaciones del Sistema BHS</h2>
+      <p>
+        El sistema <em>Baggage Handling System</em> (BHS) utiliza los siguientes códigos para el seguimiento de
+        equipaje.
+      </p>
+
+      <table>
+        <caption>Códigos de Estado y Procesamiento del Equipaje</caption>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Significado Técnico</th>
+            <th scope="col">Protocolo de Operador</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">BSM</th>
+            <td>Baggage Source Message</td>
+            <td>Verificar al check-in</td>
+          </tr>
+          <tr>
+            <th scope="row">BPM</th>
+            <td>Baggage Processed Message</td>
+            <td>Monitorear tránsito</td>
+          </tr>
+          <tr>
+            <th scope="row">BTM</th>
+            <td>Baggage Transfer Message</td>
+            <td>Priorizar en cinta 2</td>
+          </tr>
+          <tr>
+            <th scope="row">BUM</th>
+            <td>Baggage Unload Message</td>
+            <td>Retirar de plataforma</td>
+          </tr>
+          <tr>
+            <th scope="row">BNS</th>
+            <td>Baggage Not Seen</td>
+            <td>Reportar a supervisor</td>
+          </tr>
+          <tr>
+            <th scope="row">ATR</th>
+            <td>Automatic Tag Reader</td>
+            <td>Limpiar lente si falla</td>
+          </tr>
+          <tr>
+            <th scope="row">EBS</th>
+            <td>Early Bag Store</td>
+            <td>Almacenar en silo A</td>
+          </tr>
+          <tr>
+            <th scope="row">EDS</th>
+            <td>Explosive Detection System</td>
+            <td>Escaneo de seguridad</td>
+          </tr>
+          <tr>
+            <th scope="row">MEA</th>
+            <td>Manual Encoding Area</td>
+            <td>Etiquetado manual</td>
+          </tr>
+          <tr>
+            <th scope="row">LOAD</th>
+            <td>Ready for Loading</td>
+            <td>Entregar a rampa</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 UCAB - Proyecto Terminal Nova. Programación Orientada a la Web.</p>
+  </footer>
+</body>
+
 </html>
