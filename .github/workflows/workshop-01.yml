@@ -7,6 +7,11 @@ on:
     paths:
       - 'workshops/workshop-01/**'
   workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch del estudiante a evaluar'
+        required: true
+        default: 'feature/workshop-01-operator-manual'
 
 jobs:
   grade:
@@ -17,7 +22,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
