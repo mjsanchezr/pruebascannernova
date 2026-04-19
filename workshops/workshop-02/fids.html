@@ -15,127 +15,125 @@
     -->
     <input type="checkbox" id="theme-toggle" class="theme-checkbox" hidden aria-hidden="true">
 
-    <div class="app-shell">
-        <header class="main-header">
-            <div class="header-content">
-                <h1 class="fids-title">SALIDAS</h1>
-                <div class="header-controls">
-                    <!-- Etiqueta para la hora del sistema -->
-                    <time datetime="2026-04-19T08:00" class="shift-time">
-                        Turno Nocturno
-                    </time>
-                    <!-- Label que actúa como switch para el checkbox oculto -->
-                    <label for="theme-toggle" class="theme-switch" aria-label="Cambiar tema">
-                        <span class="switch-icon"></span>
-                    </label>
-                </div>
+    <header class="main-header">
+        <div class="header-content">
+            <h1 class="fids-title">SALIDAS</h1>
+            <div class="header-controls">
+                <!-- Etiqueta para la hora del sistema -->
+                <time datetime="2026-04-19T08:00" class="shift-time">
+                    Turno Nocturno
+                </time>
+                <!-- Label que actúa como switch para el checkbox oculto -->
+                <label for="theme-toggle" class="theme-switch" aria-label="Cambiar tema">
+                    <span class="switch-icon"></span>
+                </label>
             </div>
-        </header>
+        </div>
+    </header>
 
-        <main class="main-content">
-            <div class="table-container">
-                <table class="flight-table">
-                    <caption>Información en tiempo real de salidas programadas</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">Vuelo</th>
-                            <th scope="col">Aerolínea</th>
-                            <th scope="col">Destino</th>
-                            <th scope="col">Hora</th>
-                            <th scope="col">Puerta</th>
-                            <th scope="col">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr data-flight-status="on-time">
-                            <td data-label="Vuelo">NV-101</td>
-                            <td data-label="Aerolínea">Nova Air</td>
-                            <td data-label="Destino">Caracas (CCS)</td>
-                            <td data-label="Hora">08:15</td>
-                            <td data-label="Puerta">A01</td>
-                            <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
-                        </tr>
-                        <tr data-flight-status="boarding">
-                            <td data-label="Vuelo">NV-204</td>
-                            <td data-label="Aerolínea">Alas del Sur</td>
-                            <td data-label="Destino">Maiquetía (MIQ)</td>
-                            <td data-label="Hora">08:45</td>
-                            <td data-label="Puerta">A03</td>
-                            <td data-label="Estado"><span class="status-badge">ABORDANDO</span></td>
-                        </tr>
-                        <tr data-flight-status="delayed">
-                            <td data-label="Vuelo">NV-317</td>
-                            <td data-label="Aerolínea">Caribe Express</td>
-                            <td data-label="Destino">Bogotá (BOG)</td>
-                            <td data-label="Hora">09:00</td>
-                            <td data-label="Puerta">B02</td>
-                            <td data-label="Estado"><span class="status-badge">DEMORADO</span></td>
-                        </tr>
-                        <tr data-flight-status="on-time">
-                            <td data-label="Vuelo">NV-422</td>
-                            <td data-label="Aerolínea">AirAndes</td>
-                            <td data-label="Destino">Lima (LIM)</td>
-                            <td data-label="Hora">09:30</td>
-                            <td data-label="Puerta">B05</td>
-                            <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
-                        </tr>
-                        <tr data-flight-status="closed">
-                            <td data-label="Vuelo">NV-509</td>
-                            <td data-label="Aerolínea">TropicAir</td>
-                            <td data-label="Destino">Panamá City (PTY)</td>
-                            <td data-label="Hora">10:00</td>
-                            <td data-label="Puerta">C01</td>
-                            <td data-label="Estado"><span class="status-badge">CERRADO</span></td>
-                        </tr>
-                        <tr data-flight-status="boarding">
-                            <td data-label="Vuelo">NV-613</td>
-                            <td data-label="Aerolínea">Nova Air</td>
-                            <td data-label="Destino">Miami (MIA)</td>
-                            <td data-label="Hora">10:15</td>
-                            <td data-label="Puerta">C03</td>
-                            <td data-label="Estado"><span class="status-badge">ABORDANDO</span></td>
-                        </tr>
-                        <tr data-flight-status="delayed">
-                            <td data-label="Vuelo">NV-718</td>
-                            <td data-label="Aerolínea">Caribe Express</td>
-                            <td data-label="Destino">Madrid (MAD)</td>
-                            <td data-label="Hora">10:45</td>
-                            <td data-label="Puerta">D01</td>
-                            <td data-label="Estado"><span class="status-badge">DEMORADO</span></td>
-                        </tr>
-                        <tr data-flight-status="on-time">
-                            <td data-label="Vuelo">NV-821</td>
-                            <td data-label="Aerolínea">AltaRuta</td>
-                            <td data-label="Destino">Buenos Aires (EZE)</td>
-                            <td data-label="Hora">11:00</td>
-                            <td data-label="Puerta">D04</td>
-                            <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
-                        </tr>
-                        <tr data-flight-status="cancelled">
-                            <td data-label="Vuelo">NV-905</td>
-                            <td data-label="Aerolínea">SolAir</td>
-                            <td data-label="Destino">Ciudad de México (MEX)</td>
-                            <td data-label="Hora">11:30</td>
-                            <td data-label="Puerta">A07</td>
-                            <td data-label="Estado"><span class="status-badge">CANCELADO</span></td>
-                        </tr>
-                        <tr data-flight-status="on-time">
-                            <td data-label="Vuelo">NV-012</td>
-                            <td data-label="Aerolínea">AirAndes</td>
-                            <td data-label="Destino">São Paulo (GRU)</td>
-                            <td data-label="Hora">12:00</td>
-                            <td data-label="Puerta">B08</td>
-                            <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </main>
+    <main class="main-content">
+        <div class="table-container">
+            <table class="flight-table">
+                <caption>Información en tiempo real de salidas programadas</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Vuelo</th>
+                        <th scope="col">Aerolínea</th>
+                        <th scope="col">Destino</th>
+                        <th scope="col">Hora</th>
+                        <th scope="col">Puerta</th>
+                        <th scope="col">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-flight-status="on-time">
+                        <td data-label="Vuelo">NV-101</td>
+                        <td data-label="Aerolínea">Nova Air</td>
+                        <td data-label="Destino">Caracas (CCS)</td>
+                        <td data-label="Hora">08:15</td>
+                        <td data-label="Puerta">A01</td>
+                        <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
+                    </tr>
+                    <tr data-flight-status="boarding">
+                        <td data-label="Vuelo">NV-204</td>
+                        <td data-label="Aerolínea">Alas del Sur</td>
+                        <td data-label="Destino">Maiquetía (MIQ)</td>
+                        <td data-label="Hora">08:45</td>
+                        <td data-label="Puerta">A03</td>
+                        <td data-label="Estado"><span class="status-badge">ABORDANDO</span></td>
+                    </tr>
+                    <tr data-flight-status="delayed">
+                        <td data-label="Vuelo">NV-317</td>
+                        <td data-label="Aerolínea">Caribe Express</td>
+                        <td data-label="Destino">Bogotá (BOG)</td>
+                        <td data-label="Hora">09:00</td>
+                        <td data-label="Puerta">B02</td>
+                        <td data-label="Estado"><span class="status-badge">DEMORADO</span></td>
+                    </tr>
+                    <tr data-flight-status="on-time">
+                        <td data-label="Vuelo">NV-422</td>
+                        <td data-label="Aerolínea">AirAndes</td>
+                        <td data-label="Destino">Lima (LIM)</td>
+                        <td data-label="Hora">09:30</td>
+                        <td data-label="Puerta">B05</td>
+                        <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
+                    </tr>
+                    <tr data-flight-status="closed">
+                        <td data-label="Vuelo">NV-509</td>
+                        <td data-label="Aerolínea">TropicAir</td>
+                        <td data-label="Destino">Panamá City (PTY)</td>
+                        <td data-label="Hora">10:00</td>
+                        <td data-label="Puerta">C01</td>
+                        <td data-label="Estado"><span class="status-badge">CERRADO</span></td>
+                    </tr>
+                    <tr data-flight-status="boarding">
+                        <td data-label="Vuelo">NV-613</td>
+                        <td data-label="Aerolínea">Nova Air</td>
+                        <td data-label="Destino">Miami (MIA)</td>
+                        <td data-label="Hora">10:15</td>
+                        <td data-label="Puerta">C03</td>
+                        <td data-label="Estado"><span class="status-badge">ABORDANDO</span></td>
+                    </tr>
+                    <tr data-flight-status="delayed">
+                        <td data-label="Vuelo">NV-718</td>
+                        <td data-label="Aerolínea">Caribe Express</td>
+                        <td data-label="Destino">Madrid (MAD)</td>
+                        <td data-label="Hora">10:45</td>
+                        <td data-label="Puerta">D01</td>
+                        <td data-label="Estado"><span class="status-badge">DEMORADO</span></td>
+                    </tr>
+                    <tr data-flight-status="on-time">
+                        <td data-label="Vuelo">NV-821</td>
+                        <td data-label="Aerolínea">AltaRuta</td>
+                        <td data-label="Destino">Buenos Aires (EZE)</td>
+                        <td data-label="Hora">11:00</td>
+                        <td data-label="Puerta">D04</td>
+                        <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
+                    </tr>
+                    <tr data-flight-status="cancelled">
+                        <td data-label="Vuelo">NV-905</td>
+                        <td data-label="Aerolínea">SolAir</td>
+                        <td data-label="Destino">Ciudad de México (MEX)</td>
+                        <td data-label="Hora">11:30</td>
+                        <td data-label="Puerta">A07</td>
+                        <td data-label="Estado"><span class="status-badge">CANCELADO</span></td>
+                    </tr>
+                    <tr data-flight-status="on-time">
+                        <td data-label="Vuelo">NV-012</td>
+                        <td data-label="Aerolínea">AirAndes</td>
+                        <td data-label="Destino">São Paulo (GRU)</td>
+                        <td data-label="Hora">12:00</td>
+                        <td data-label="Puerta">B08</td>
+                        <td data-label="Estado"><span class="status-badge">A TIEMPO</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
 
-        <footer class="main-footer">
-            <p>&copy; 2026 Terminal Nova - Panel de Control Operativo Interno</p>
-        </footer>
-    </div>
+    <footer class="main-footer">
+        <p>&copy; 2026 Terminal Nova - Panel de Control Operativo Interno</p>
+    </footer>
 </body>
 
 </html>

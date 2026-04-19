@@ -3,7 +3,7 @@
    CSS Puro, Grid, Flexbox y Variables Personalizadas
 */
 
-/* 
+/* c
    Primero implementé la REGLA DE CAJA (Box Sizing): 
    Se aplica border-box de forma universal para que el padding y el border no 
    sumen al ancho total del elemento (W3C Standard).
@@ -50,16 +50,16 @@
    EXPLICACIÓN DEL "CHECKBOX HACK":
    1. Usé un input[type="checkbox"] oculto en el HTML.
    2. Cuando el usuario hace clic en el <label> asociado, el input entra en estado :checked.
-   3. El selector "#" junto al combinador de hermanos generales "~" identifica a ".app-shell".
-   4. En este punto, redefiní las variables. Debido a la herncia, todos los descendientes 
-      de ".app-shell" usarán ahora estos nuevos valores sin necesidad de JavaScript.
+   3. El selector "#" junto al combinador de hermanos generales "~" identifica a los landmarks hijos directos del body.
+   4. En este punto, redefiní las variables en los tres hitos principales simultáneamente. 
+      Debido a la herencia, todos sus descendientes usarán ahora estos nuevos valores sin necesidad de JavaScript.
 */
-#theme-toggle:checked~.app-shell {
-    --bg-primary: #121212;
-    /* Gris carbón profundo para evitar fatiga */
+#theme-toggle:checked ~ header,
+#theme-toggle:checked ~ main,
+#theme-toggle:checked ~ footer {
+    --bg-primary: #121212;   /* Gris carbón profundo para modo noche */
     --bg-secondary: #1e1e1e;
-    --text-primary: #f8f9fa;
-    /* Cambio crítico para legibilidad en modo noche */
+    --text-primary: #f8f9fa; /* Color claro para garantizar el contraste */
     --text-secondary: #b0b0b0;
     --accent-color: #4dabf7;
     --border-color: #333333;
@@ -69,29 +69,25 @@
 
 /* 
    ESTILOS DE BASE:
-   Nota informativa: Se aplican el color y fondo a '.app-shell' y no a 'body' 
-   porque las variables redefinidas mediante el Checkbox Hack solo existen 
-   dentro de '.app-shell' y sus hijos en la cascada hacia abajo.
+   Nota informativa: Se traslada el Grid al cuerpo (body) para cumplir con el 
+   requerimiento de un esquema bidimensional estricto (filas y columnas).
 */
 body {
     font-family: var(--font-family);
     line-height: 1.6;
-}
-
-.app-shell {
     background-color: var(--bg-primary);
     color: var(--text-primary);
     transition: background-color 0.3s ease, color 0.3s ease;
-
+    
     /* 
-       JUSTIFICACIÓN DE CSS GRID:
-       Se utiliza Grid para la estructura macro (header, main, footer) porque 
-       define un layout bidimensional claro donde las áreas pueden ocupar 
-       espacios definidos independientemente del contenido.
+       JUSTIFICACIÓN DE CSS GRID BIDIMENSIONAL:
+       Se utiliza Grid directamente en el body definiendo explícitamente tanto 
+       filas (auto 1fr auto) como columnas (1fr). Esto asegura un control 
+       total del layout en las dos dimensiones del plano.
     */
     display: grid;
-    grid-template-rows: auto 1fr auto;
-    /* Cabecera y pie auto-ajustables, centro flexible */
+    grid-template-columns: 1fr; /* Una sola columna que ocupa todo el espacio */
+    grid-template-rows: auto 1fr auto; /* Cabecera, Contenido y Pie */
     min-height: 100vh;
 }
 
@@ -155,7 +151,7 @@ body {
     transition: transform 0.3s;
 }
 
-#theme-toggle:checked~.app-shell .switch-icon {
+#theme-toggle:checked ~ header .switch-icon {
     transform: translateX(24px);
     /* Mueve el círculo a la derecha */
     background-color: var(--accent-color);
