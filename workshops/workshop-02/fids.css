@@ -1,0 +1,282 @@
+/* Reset universal */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* Tema Day (Mas de 6 custom properties requeridas) */
+:root {
+    --bg-primary: #ffffff;
+    --bg-secondary: #f4f7f6;
+    --text-primary: #1a1a1a;
+    --text-secondary: #4a4a4a;
+    --accent-color: #0056b3;
+    --border-color: #dee2e6;
+    --header-bg: #e9ecef;
+    --footer-bg: #f8f9fa;
+    --font-main: 'Segoe UI', system-ui, sans-serif;
+    --spacing-base: 1rem;
+
+    --status-on-time: #28a745;
+    --status-boarding: #007bff;
+    --status-delayed: #ffc107;
+    --status-cancelled: #dc3545;
+    --status-closed: #6c757d;
+}
+
+/* Tema Night (Uso estricto del selector de hermanos para redefinir variables) */
+#theme-toggle:checked~header,
+#theme-toggle:checked~main,
+#theme-toggle:checked~footer {
+    --bg-primary: #121212;
+    --bg-secondary: #1e1e1e;
+    --text-primary: #f8f9fa;
+    --text-secondary: #b0b0b0;
+    --accent-color: #4dabf7;
+    --border-color: #333333;
+    --header-bg: #1a1a1a;
+    --footer-bg: #0d0d0d;
+}
+
+/* Ocultar el checkbox por seguridad */
+.theme-toggle {
+    display: none;
+}
+
+/* Grid bidimensional obligatorio para Layout general */
+body {
+    font-family: var(--font-main);
+    line-height: 1.6;
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr auto;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    /* Fallback */
+}
+
+/* Los landmarks heredan directamente de las variables cambiadas */
+header,
+main,
+footer {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s, color 0.3s;
+}
+
+/* Flexbox obligatorio en Header */
+.main-header {
+    background-color: var(--header-bg);
+    padding: var(--spacing-base);
+    border-bottom: 2px solid var(--accent-color);
+}
+
+.header-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1200px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.fids-title {
+    font-size: 2rem;
+    letter-spacing: 2px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+/* Boton de Tema */
+.theme-label {
+    width: 50px;
+    height: 26px;
+    background-color: var(--border-color);
+    border-radius: 13px;
+    position: relative;
+    cursor: pointer;
+    display: inline-block;
+}
+
+.theme-switch {
+    width: 20px;
+    height: 20px;
+    background-color: #ffffff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.3s;
+}
+
+#theme-toggle:checked~header .theme-switch {
+    transform: translateX(24px);
+    background-color: var(--accent-color);
+}
+
+/* Main Content y Tabla */
+.main-content {
+    padding: var(--spacing-base);
+}
+
+.table-wrapper {
+    background-color: var(--bg-secondary);
+    border-radius: 8px;
+    overflow-x: auto;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.flight-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.flight-table caption {
+    padding: 1rem;
+    font-weight: bold;
+    text-align: right;
+    color: var(--text-secondary);
+}
+
+.flight-table th {
+    background-color: var(--accent-color);
+    color: #ffffff;
+    padding: 1rem;
+    text-transform: uppercase;
+}
+
+.flight-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+/* Flexbox obligatorio en badges de estado */
+.status-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    font-weight: bold;
+    font-size: 0.75rem;
+    color: #ffffff;
+    min-width: 110px;
+}
+
+/* Atributos data en ingles puro para colores semanticos */
+[data-flight-status="on-time"] .status-badge {
+    background-color: var(--status-on-time);
+}
+
+[data-flight-status="boarding"] .status-badge {
+    background-color: var(--status-boarding);
+}
+
+[data-flight-status="delayed"] .status-badge {
+    background-color: var(--status-delayed);
+    color: #000000;
+}
+
+[data-flight-status="cancelled"] .status-badge {
+    background-color: var(--status-cancelled);
+}
+
+[data-flight-status="closed"] .status-badge {
+    background-color: var(--status-closed);
+}
+
+.main-footer {
+    padding: var(--spacing-base);
+    background-color: var(--footer-bg);
+    text-align: center;
+}
+
+/* Breakpoints Responsivos */
+@media (max-width: 768px) {
+
+    .flight-table th:nth-child(2),
+    .flight-table td:nth-child(2) {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .flight-table,
+    .flight-table tbody,
+    .flight-table th,
+    .flight-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .flight-table thead {
+        display: none;
+    }
+
+    /* Flexbox obligatorio en filas de vuelo (Aca fallamos antes) */
+    .flight-row {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1rem;
+        border: 2px solid var(--border-color);
+        border-radius: 8px;
+        padding: 1rem;
+    }
+
+    .flight-row td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: none;
+        padding: 0.5rem 0;
+    }
+
+    .flight-row td::before {
+        font-weight: bold;
+        color: var(--text-secondary);
+        font-size: 0.8rem;
+    }
+
+    /* Inyeccion CSS para mantener los atributos data en ingles limpio */
+    .flight-row td[data-cell="flight"]::before {
+        content: "Vuelo";
+    }
+
+    .flight-row td[data-cell="airline"]::before {
+        content: "Aerolínea";
+    }
+
+    .flight-row td[data-cell="destination"]::before {
+        content: "Destino";
+    }
+
+    .flight-row td[data-cell="time"]::before {
+        content: "Hora";
+    }
+
+    .flight-row td[data-cell="gate"]::before {
+        content: "Puerta";
+    }
+
+    .flight-row td[data-cell="status"]::before {
+        content: "Estado";
+    }
+
+    .flight-row td[data-cell="flight"] {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--accent-color);
+        border-bottom: 1px solid var(--border-color);
+        margin-bottom: 0.5rem;
+    }
+}
