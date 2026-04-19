@@ -1,3 +1,1 @@
-# Workshop 02: Panel de Vuelos FIDS
-
-Este taller aún no está disponible. Se publicará en la Sem. 4 (16/04).
+Para construir este Panel FIDS usando exclusivamente HTML semántico y CSS, tomé decisiones clave de diseño. Elegí CSS Grid para la macro-estructura (header, main, footer) porque me permite un control bidimensional superior del layout general. En cambio, usé Flexbox para los micro-componentes internos, como los controles del header y los estados, ya que es ideal para alineaciones unidimensionales. Para implementar el modo noche sin usar JavaScript, coloqué un input[type="checkbox"] oculto al inicio del DOM. Esto me permitió utilizar el selector de hermanos ~ para redefinir mis variables CSS de forma global al activarlo. Finalmente, para pantallas móviles (menores a 480px), apliqué un diseño responsivo que transforma la tabla en tarjetas apilables, garantizando la legibilidad sin generar scroll horizontal.
