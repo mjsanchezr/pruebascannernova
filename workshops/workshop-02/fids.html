@@ -4,26 +4,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FIDS Panel — Terminal Nova</title>
+    <title>Panel FIDS - Terminal Nova</title>
     <link rel="stylesheet" href="styles/fids.css">
 </head>
 
 <body>
-    <!-- 
-        El checkbox del tema se coloca antes de toda la estructura 
-        para permitir el control de variables CSS mediante el selector '~'.
-    -->
+    <!-- Toggle theme sin JS. Primer elemento del body -->
     <input type="checkbox" id="theme-toggle" class="theme-checkbox" hidden aria-hidden="true">
 
+    <!-- Los landmarks ahora son hijos directos del body (Bloque A) -->
     <header class="main-header">
         <div class="header-content">
             <h1 class="fids-title">SALIDAS</h1>
             <div class="header-controls">
-                <!-- Etiqueta para la hora del sistema -->
-                <time datetime="2026-04-19T08:00" class="shift-time">
-                    Turno Nocturno
-                </time>
-                <!-- Label que actúa como switch para el checkbox oculto -->
+                <time datetime="2026-04-19T08:00" class="shift-time">Turno Nocturno</time>
                 <label for="theme-toggle" class="theme-switch" aria-label="Cambiar tema">
                     <span class="switch-icon"></span>
                 </label>

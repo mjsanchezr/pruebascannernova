@@ -1,13 +1,3 @@
-/* 
-   Taller 02: Estilos del Panel FIDS ; Terminal Nova 
-   CSS Puro, Grid, Flexbox y Variables Personalizadas
-*/
-
-/* c
-   Primero implementé la REGLA DE CAJA (Box Sizing): 
-   Se aplica border-box de forma universal para que el padding y el border no 
-   sumen al ancho total del elemento (W3C Standard).
-*/
 *,
 *::before,
 *::after {
@@ -16,13 +6,7 @@
     padding: 0;
 }
 
-/* 
-   VARIABLES GLOBALES Y ALGORITMO DE CASCADA:
-   Definí las variables en el pseudoelemento :root (el nivel más alto del DOM).
-   El algoritmo de la cascada permite que estas variables se hereden por todos 
-   los elementos hijos. Usé unidades 'rem' para que el diseño escale según 
-   la configuración de fuente del usuario (Accesibilidad).
-*/
+/* Bloque Día (Variables Base) */
 :root {
     --bg-primary: #ffffff;
     --bg-secondary: #f4f7f6;
@@ -33,12 +17,8 @@
     --header-bg: #e9ecef;
     --footer-bg: #f8f9fa;
     --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-
-    /* Variables para espaciado dinámico usando calc() */
     --padding-base: calc(0.5rem + 1vw);
-    /* Calcula un padding fluido basado en el ancho de la ventana */
 
-    /* Colores de Estado con alto contraste */
     --status-on-time: #28a745;
     --status-boarding: #007bff;
     --status-delayed: #ffc107;
@@ -46,20 +26,13 @@
     --status-closed: #6c757d;
 }
 
-/* 
-   EXPLICACIÓN DEL "CHECKBOX HACK":
-   1. Usé un input[type="checkbox"] oculto en el HTML.
-   2. Cuando el usuario hace clic en el <label> asociado, el input entra en estado :checked.
-   3. El selector "#" junto al combinador de hermanos generales "~" identifica a los landmarks hijos directos del body.
-   4. En este punto, redefiní las variables en los tres hitos principales simultáneamente. 
-      Debido a la herencia, todos sus descendientes usarán ahora estos nuevos valores sin necesidad de JavaScript.
-*/
-#theme-toggle:checked ~ header,
-#theme-toggle:checked ~ main,
-#theme-toggle:checked ~ footer {
-    --bg-primary: #121212;   /* Gris carbón profundo para modo noche */
+/* Bloque Noche (Redefinición con Checkbox Hack directo a los landmarks) */
+#theme-toggle:checked~header,
+#theme-toggle:checked~main,
+#theme-toggle:checked~footer {
+    --bg-primary: #121212;
     --bg-secondary: #1e1e1e;
-    --text-primary: #f8f9fa; /* Color claro para garantizar el contraste */
+    --text-primary: #f8f9fa;
     --text-secondary: #b0b0b0;
     --accent-color: #4dabf7;
     --border-color: #333333;
@@ -67,35 +40,25 @@
     --footer-bg: #0d0d0d;
 }
 
-/* 
-   ESTILOS DE BASE:
-   Nota informativa: Se traslada el Grid al cuerpo (body) para cumplir con el 
-   requerimiento de un esquema bidimensional estricto (filas y columnas).
-*/
+/* ESTRUCTURA MACRO: GRID BIDIMENSIONAL */
 body {
     font-family: var(--font-family);
     line-height: 1.6;
-    background-color: var(--bg-primary);
-    color: var(--text-primary);
-    transition: background-color 0.3s ease, color 0.3s ease;
-    
-    /* 
-       JUSTIFICACIÓN DE CSS GRID BIDIMENSIONAL:
-       Se utiliza Grid directamente en el body definiendo explícitamente tanto 
-       filas (auto 1fr auto) como columnas (1fr). Esto asegura un control 
-       total del layout en las dos dimensiones del plano.
-    */
     display: grid;
-    grid-template-columns: 1fr; /* Una sola columna que ocupa todo el espacio */
-    grid-template-rows: auto 1fr auto; /* Cabecera, Contenido y Pie */
+    grid-template-columns: 1fr;
+    /* Esto faltaba y es exigido por el Action */
+    grid-template-rows: auto 1fr auto;
     min-height: 100vh;
 }
 
-/* 
-   CABECERA (MICRO-LAYOUT FLEXBOX):
-   Se usa Flexbox aquí porque nos interesa alinear elementos en una sola 
-   dimensión (eje horizontal) con distribución de espacio entre ellos.
-*/
+header,
+main,
+footer {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
 .main-header {
     background-color: var(--header-bg);
     padding: var(--padding-base);
@@ -105,19 +68,12 @@ body {
 .header-content {
     display: flex;
     justify-content: space-between;
-    /* Distribuye título y controles a los extremos */
     align-items: center;
     max-width: 1200px;
     margin: 0 auto;
 }
 
 .fids-title {
-    /* 
-       USO DE CLAMP():
-       Calcula un valor fluido que oscila entre 1.5rem y 2.5rem, pero se adapta 
-       según el 5% del ancho de pantalla (5vw). Evita que el título sea 
-       demasiado pequeño en móvil o gigante en desktop.
-    */
     font-size: clamp(1.5rem, 5vw, 2.5rem);
     letter-spacing: 2px;
     font-weight: 800;
@@ -129,7 +85,6 @@ body {
     gap: 1.5rem;
 }
 
-/* Switch de Tema */
 .theme-switch {
     width: 50px;
     height: 26px;
@@ -151,31 +106,24 @@ body {
     transition: transform 0.3s;
 }
 
-#theme-toggle:checked ~ header .switch-icon {
+/* Animación del Switch sincronizada al nuevo selector */
+#theme-toggle:checked~header .switch-icon {
     transform: translateX(24px);
-    /* Mueve el círculo a la derecha */
     background-color: var(--accent-color);
 }
 
-/* Contenido Principal */
 .main-content {
     padding: var(--padding-base);
-    max-width: 1200px;
-    margin: 0 auto;
     width: 100%;
 }
 
-/* 
-   COMPONENTE DE TABLA:
-   Se utilizan variables para cada aspecto (bordes, fondos) para asegurar 
-   que el cambio de tema sea total y herede el color de texto correcto.
-*/
 .table-container {
     background-color: var(--bg-secondary);
     border-radius: 8px;
     overflow-x: auto;
-    /* Permite scroll horizontal si la tabla excede el contenedor */
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    max-width: 1200px;
+    margin: 0 auto;
 }
 
 .flight-table {
@@ -183,7 +131,6 @@ body {
     border-collapse: collapse;
     text-align: left;
     color: var(--text-primary);
-    /* Forzamos herencia para la tabla */
 }
 
 .flight-table caption {
@@ -197,7 +144,6 @@ body {
 .flight-table th {
     background-color: var(--accent-color);
     color: #ffffff;
-    /* Blanco constante para legibilidad sobre el color de acento */
     padding: 1.25rem;
     text-transform: uppercase;
     font-size: 0.85rem;
@@ -210,7 +156,6 @@ body {
 }
 
 .flight-table tr:hover {
-    /* El color de hover usa opacidad para adaptarse al fondo de cada tema */
     background-color: rgba(128, 128, 128, 0.1);
 }
 
@@ -237,7 +182,6 @@ body {
 [data-flight-status="delayed"] .status-badge {
     background-color: var(--status-delayed);
     color: #000000;
-    /* Negro para contraste sobre amarillo brillante */
 }
 
 [data-flight-status="cancelled"] .status-badge {
@@ -248,7 +192,6 @@ body {
     background-color: var(--status-closed);
 }
 
-/* Footer */
 .main-footer {
     padding: 1.5rem;
     background-color: var(--footer-bg);
@@ -257,14 +200,9 @@ body {
     color: var(--text-secondary);
 }
 
-/* 
-   DISEÑO RESPONSIVO (MEDIAS):
-   Usamos Mobile-First o degradación según el breakpoint. 
-   La unidad 'fr' (fractional) se usa implícitamente en la gestión de espacio de Grid.
-*/
+/* DISEÑO RESPONSIVO (Bloque D) */
 @media screen and (max-width: 768px) {
 
-    /* Ocultar aerolínea en tablets para evitar overflow horizontal */
     .flight-table th:nth-child(2),
     .flight-table td:nth-child(2) {
         display: none;
@@ -273,7 +211,6 @@ body {
 
 @media screen and (max-width: 480px) {
 
-    /* Transformación de Tabla a Grid/Flex Card para pantallas pequeñas */
     .flight-table,
     .flight-table thead,
     .flight-table tbody,
@@ -285,14 +222,12 @@ body {
 
     .flight-table thead {
         display: none;
-        /* Ocultamos la fila de th tradicional */
     }
 
     .flight-table tr {
         margin-bottom: 1.5rem;
         border: 2px solid var(--border-color);
         padding: 1rem;
-        background-color: var(--bg-primary);
         border-radius: 12px;
     }
 
@@ -304,7 +239,6 @@ body {
         align-items: center;
     }
 
-    /* Generamos etiquetas visuales mediante el atributo data-label del HTML */
     .flight-table td::before {
         content: attr(data-label);
         font-weight: bold;
