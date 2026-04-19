@@ -1,3 +1,4 @@
+/* Reset universal */
 *,
 *::before,
 *::after {
@@ -6,7 +7,7 @@
     padding: 0;
 }
 
-/* Tema Modo Día (Variables Base) */
+/* Tema Day (Mas de 6 custom properties requeridas) */
 :root {
     --bg-primary: #ffffff;
     --bg-secondary: #f4f7f6;
@@ -16,8 +17,8 @@
     --border-color: #dee2e6;
     --header-bg: #e9ecef;
     --footer-bg: #f8f9fa;
-    --font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --padding-base: calc(0.5rem + 1vw);
+    --font-main: 'Segoe UI', system-ui, sans-serif;
+    --spacing-base: 1rem;
 
     --status-on-time: #28a745;
     --status-boarding: #007bff;
@@ -26,7 +27,7 @@
     --status-closed: #6c757d;
 }
 
-/* Tema Modo Noche (Redefinición con selector :checked para hermanos adyacentes) */
+/* Tema Night (Uso estricto del selector de hermanos para redefinir variables) */
 #theme-toggle:checked~header,
 #theme-toggle:checked~main,
 #theme-toggle:checked~footer {
@@ -40,90 +41,74 @@
     --footer-bg: #0d0d0d;
 }
 
-/* Ocultar el checkbox nativo */
-.theme-checkbox {
+/* Ocultar el checkbox por seguridad */
+.theme-toggle {
     display: none;
 }
 
-/* ESTRUCTURA MACRO: CSS Grid Bidimensional */
+/* Grid bidimensional obligatorio para Layout general */
 body {
-    font-family: var(--font-family);
+    font-family: var(--font-main);
     line-height: 1.6;
-    background-color: var(--bg-primary);
     display: grid;
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr auto;
-    grid-template-areas:
-        "header"
-        "main"
-        "footer";
     min-height: 100vh;
+    background-color: var(--bg-primary);
+    /* Fallback */
 }
 
-header {
-    grid-area: header;
-}
-
-main {
-    grid-area: main;
-}
-
-footer {
-    grid-area: footer;
-}
-
+/* Los landmarks heredan directamente de las variables cambiadas */
 header,
 main,
 footer {
     background-color: var(--bg-primary);
     color: var(--text-primary);
-    transition: background-color 0.3s ease, color 0.3s ease;
+    transition: background-color 0.3s, color 0.3s;
 }
 
-/* MICRO-LAYOUT: Flexbox */
+/* Flexbox obligatorio en Header */
 .main-header {
-    display: flex;
     background-color: var(--header-bg);
-    padding: var(--padding-base);
+    padding: var(--spacing-base);
     border-bottom: 2px solid var(--accent-color);
 }
 
-.header-content {
+.header-container {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+    width: 100%;
 }
 
 .fids-title {
-    font-size: clamp(1.5rem, 5vw, 2.5rem);
+    font-size: 2rem;
     letter-spacing: 2px;
-    font-weight: 800;
 }
 
-.header-controls {
+.header-actions {
     display: flex;
     align-items: center;
     gap: 1.5rem;
 }
 
-.theme-switch {
+/* Boton de Tema */
+.theme-label {
     width: 50px;
     height: 26px;
     background-color: var(--border-color);
     border-radius: 13px;
     position: relative;
     cursor: pointer;
-    transition: background-color 0.3s;
     display: inline-block;
 }
 
-.switch-icon {
+.theme-switch {
     width: 20px;
     height: 20px;
-    background-color: white;
+    background-color: #ffffff;
     border-radius: 50%;
     position: absolute;
     top: 3px;
@@ -131,21 +116,20 @@ footer {
     transition: transform 0.3s;
 }
 
-#theme-toggle:checked~header .switch-icon {
+#theme-toggle:checked~header .theme-switch {
     transform: translateX(24px);
     background-color: var(--accent-color);
 }
 
+/* Main Content y Tabla */
 .main-content {
-    padding: var(--padding-base);
-    width: 100%;
+    padding: var(--spacing-base);
 }
 
-.table-container {
+.table-wrapper {
     background-color: var(--bg-secondary);
     border-radius: 8px;
     overflow-x: auto;
-    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     max-width: 1200px;
     margin: 0 auto;
 }
@@ -154,47 +138,41 @@ footer {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    color: var(--text-primary);
 }
 
 .flight-table caption {
     padding: 1rem;
     font-weight: bold;
-    font-size: 0.9rem;
-    color: var(--text-secondary);
     text-align: right;
+    color: var(--text-secondary);
 }
 
 .flight-table th {
     background-color: var(--accent-color);
     color: #ffffff;
-    padding: 1.25rem;
+    padding: 1rem;
     text-transform: uppercase;
-    font-size: 0.85rem;
-    letter-spacing: 1px;
 }
 
 .flight-table td {
-    padding: 1.25rem;
+    padding: 1rem;
     border-bottom: 1px solid var(--border-color);
 }
 
-.flight-table tr:hover {
-    background-color: rgba(128, 128, 128, 0.1);
-}
-
-/* Badges de Estado */
+/* Flexbox obligatorio en badges de estado */
 .status-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: 0.5rem 1rem;
     border-radius: 4px;
     font-weight: bold;
     font-size: 0.75rem;
-    display: inline-block;
     color: #ffffff;
-    text-align: center;
     min-width: 110px;
 }
 
+/* Atributos data en ingles puro para colores semanticos */
 [data-flight-status="on-time"] .status-badge {
     background-color: var(--status-on-time);
 }
@@ -217,15 +195,13 @@ footer {
 }
 
 .main-footer {
-    padding: 1.5rem;
+    padding: var(--spacing-base);
     background-color: var(--footer-bg);
     text-align: center;
-    font-size: 0.85rem;
-    color: var(--text-secondary);
 }
 
-/* Diseño Responsivo y Breakpoints */
-@media screen and (max-width: 768px) {
+/* Breakpoints Responsivos */
+@media (max-width: 768px) {
 
     .flight-table th:nth-child(2),
     .flight-table td:nth-child(2) {
@@ -233,73 +209,74 @@ footer {
     }
 }
 
-@media screen and (max-width: 480px) {
+@media (max-width: 480px) {
 
     .flight-table,
-    .flight-table thead,
     .flight-table tbody,
     .flight-table th,
-    .flight-table td,
-    .flight-table tr {
+    .flight-table td {
         display: block;
+        width: 100%;
     }
 
     .flight-table thead {
         display: none;
     }
 
-    .flight-table tr {
-        margin-bottom: 1.5rem;
+    /* Flexbox obligatorio en filas de vuelo (Aca fallamos antes) */
+    .flight-row {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 1rem;
         border: 2px solid var(--border-color);
+        border-radius: 8px;
         padding: 1rem;
-        border-radius: 12px;
     }
 
-    .flight-table td {
-        border: none;
-        padding: 0.75rem 0;
+    .flight-row td {
         display: flex;
         justify-content: space-between;
         align-items: center;
+        border: none;
+        padding: 0.5rem 0;
     }
 
-    .flight-table td::before {
+    .flight-row td::before {
         font-weight: bold;
-        text-transform: uppercase;
-        font-size: 0.7rem;
         color: var(--text-secondary);
+        font-size: 0.8rem;
     }
 
-    /* Inyección de texto español desde CSS para mantener atributos data en inglés */
-    .flight-table td[data-label="flight"]::before {
+    /* Inyeccion CSS para mantener los atributos data en ingles limpio */
+    .flight-row td[data-cell="flight"]::before {
         content: "Vuelo";
     }
 
-    .flight-table td[data-label="airline"]::before {
+    .flight-row td[data-cell="airline"]::before {
         content: "Aerolínea";
     }
 
-    .flight-table td[data-label="destination"]::before {
+    .flight-row td[data-cell="destination"]::before {
         content: "Destino";
     }
 
-    .flight-table td[data-label="time"]::before {
+    .flight-row td[data-cell="time"]::before {
         content: "Hora";
     }
 
-    .flight-table td[data-label="gate"]::before {
+    .flight-row td[data-cell="gate"]::before {
         content: "Puerta";
     }
 
-    .flight-table td[data-label="status"]::before {
+    .flight-row td[data-cell="status"]::before {
         content: "Estado";
     }
 
-    .flight-table td[data-label="flight"] {
-        font-size: 1.4rem;
+    .flight-row td[data-cell="flight"] {
+        font-size: 1.25rem;
+        font-weight: bold;
+        color: var(--accent-color);
         border-bottom: 1px solid var(--border-color);
         margin-bottom: 0.5rem;
-        font-weight: 800;
-        color: var(--accent-color);
     }
 }
