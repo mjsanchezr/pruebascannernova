@@ -6,7 +6,7 @@
     padding: 0;
 }
 
-/* Bloque Día (Variables Base) */
+/* Tema Modo Día (Variables Base) */
 :root {
     --bg-primary: #ffffff;
     --bg-secondary: #f4f7f6;
@@ -26,7 +26,7 @@
     --status-closed: #6c757d;
 }
 
-/* Bloque Noche (Redefinición con Checkbox Hack directo a los landmarks) */
+/* Tema Modo Noche (Redefinición con selector :checked para hermanos adyacentes) */
 #theme-toggle:checked~header,
 #theme-toggle:checked~main,
 #theme-toggle:checked~footer {
@@ -40,15 +40,36 @@
     --footer-bg: #0d0d0d;
 }
 
-/* ESTRUCTURA MACRO: GRID BIDIMENSIONAL */
+/* Ocultar el checkbox nativo */
+.theme-checkbox {
+    display: none;
+}
+
+/* ESTRUCTURA MACRO: CSS Grid Bidimensional */
 body {
     font-family: var(--font-family);
     line-height: 1.6;
+    background-color: var(--bg-primary);
     display: grid;
     grid-template-columns: 1fr;
-    /* Esto faltaba y es exigido por el Action */
     grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "header"
+        "main"
+        "footer";
     min-height: 100vh;
+}
+
+header {
+    grid-area: header;
+}
+
+main {
+    grid-area: main;
+}
+
+footer {
+    grid-area: footer;
 }
 
 header,
@@ -59,7 +80,9 @@ footer {
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+/* MICRO-LAYOUT: Flexbox */
 .main-header {
+    display: flex;
     background-color: var(--header-bg);
     padding: var(--padding-base);
     border-bottom: 2px solid var(--accent-color);
@@ -69,6 +92,7 @@ footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    width: 100%;
     max-width: 1200px;
     margin: 0 auto;
 }
@@ -93,6 +117,7 @@ footer {
     position: relative;
     cursor: pointer;
     transition: background-color 0.3s;
+    display: inline-block;
 }
 
 .switch-icon {
@@ -106,7 +131,6 @@ footer {
     transition: transform 0.3s;
 }
 
-/* Animación del Switch sincronizada al nuevo selector */
 #theme-toggle:checked~header .switch-icon {
     transform: translateX(24px);
     background-color: var(--accent-color);
@@ -200,7 +224,7 @@ footer {
     color: var(--text-secondary);
 }
 
-/* DISEÑO RESPONSIVO (Bloque D) */
+/* Diseño Responsivo y Breakpoints */
 @media screen and (max-width: 768px) {
 
     .flight-table th:nth-child(2),
@@ -240,14 +264,38 @@ footer {
     }
 
     .flight-table td::before {
-        content: attr(data-label);
         font-weight: bold;
         text-transform: uppercase;
         font-size: 0.7rem;
         color: var(--text-secondary);
     }
 
-    .flight-table td[data-label="Vuelo"] {
+    /* Inyección de texto español desde CSS para mantener atributos data en inglés */
+    .flight-table td[data-label="flight"]::before {
+        content: "Vuelo";
+    }
+
+    .flight-table td[data-label="airline"]::before {
+        content: "Aerolínea";
+    }
+
+    .flight-table td[data-label="destination"]::before {
+        content: "Destino";
+    }
+
+    .flight-table td[data-label="time"]::before {
+        content: "Hora";
+    }
+
+    .flight-table td[data-label="gate"]::before {
+        content: "Puerta";
+    }
+
+    .flight-table td[data-label="status"]::before {
+        content: "Estado";
+    }
+
+    .flight-table td[data-label="flight"] {
         font-size: 1.4rem;
         border-bottom: 1px solid var(--border-color);
         margin-bottom: 0.5rem;
