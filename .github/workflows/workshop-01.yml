@@ -1,4 +1,4 @@
-name: 'Workshop 01 — Manual del Nuevo Operador'
+name: 'Taller 01 — Manual del Nuevo Operador'
 
 on:
   push:
@@ -54,12 +54,14 @@ jobs:
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
 
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
           curl -sfX POST "${{ secrets.SCN_ENDPOINT }}/webhooks/github" \
             -H "Content-Type: application/json" \
             -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
             -d "{
-              \"githubUsername\": \"${{ github.actor }}\",
-              \"workshopNumber\": 1,
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87103\",
               \"scoreRaw\": ${SCORE},
               \"scoreMax\": 12,
               \"commitSha\": \"${{ github.sha }}\",

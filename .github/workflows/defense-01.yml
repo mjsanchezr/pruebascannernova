@@ -1,0 +1,76 @@
+name: 'Defensa Express #1 — Semántica de precisión'
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch del estudiante a evaluar'
+        required: true
+        default: 'defense/workshop-01-operator-manual'
+
+jobs:
+  grade:
+    name: 'Auto-corrección Defensa Express #1'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Download grading script
+        run: |
+          mkdir -p .grading
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/defense-01.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/defense-01/structure.js"
+
+          if [ ! -s .grading/defense-01.js ]; then
+            echo "::error::No se pudo descargar el script de corrección."
+            exit 1
+          fi
+
+      - name: Install test dependencies
+        run: npm install --no-save cheerio
+
+      - name: Run grading
+        id: grading
+        run: node .grading/defense-01.js
+
+      - name: Report score to SCN
+        if: always()
+        run: |
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          curl -sfX POST "${{ secrets.SCN_ENDPOINT }}/webhooks/github" \
+            -H "Content-Type: application/json" \
+            -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
+            -d "{
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87106\",
+              \"scoreRaw\": ${SCORE},
+              \"scoreMax\": 5,
+              \"commitSha\": \"${{ github.sha }}\",
+              \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }" \
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible — nota no sincronizada."
+
+      - name: Summary
+        if: always()
+        run: |
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+          echo "## 🛫 Defensa Express #1 — Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Puntaje: ${SCORE}/5**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "_Evaluación automática. El profesor puede ajustar ±1 punto por calidad del contenido._" >> $GITHUB_STEP_SUMMARY
