@@ -1,4 +1,4 @@
-name: 'Defensa Express #1 — Semántica de precisión'
+name: 'Defensa Express #1 - Semántica de precisión'
 
 on:
   workflow_dispatch:
@@ -7,6 +7,10 @@ on:
         description: 'Branch del estudiante a evaluar'
         required: true
         default: 'defense/workshop-01-operator-manual'
+      scn_override:
+        description: 'URL del servicio de calificaciones'
+        required: false
+        type: string
 
 jobs:
   grade:
@@ -31,7 +35,7 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Download grading script
+      - name: Descarga script de corrección
         run: |
           mkdir -p .grading
           curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
@@ -50,15 +54,17 @@ jobs:
         id: grading
         run: node .grading/defense-01.js
 
-      - name: Report score to SCN
+      - name: Reportar al SCN Backend
         if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
         run: |
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
 
           STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
 
-          curl -sfX POST "${{ secrets.SCN_ENDPOINT }}/webhooks/github" \
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
             -H "Content-Type: application/json" \
             -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
             -d "{
@@ -69,15 +75,14 @@ jobs:
               \"commitSha\": \"${{ github.sha }}\",
               \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
             }" \
-            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible — nota no sincronizada."
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota no sincronizada."
 
-      - name: Summary
+      - name: Resumen
         if: always()
         run: |
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
-          echo "## 🛫 Defensa Express #1 — Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "## 🛫 Defensa Express #1 - Resultado" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Puntaje: ${SCORE}/5**" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "_Evaluación automática. El profesor puede ajustar ±1 punto por calidad del contenido._" >> $GITHUB_STEP_SUMMARY

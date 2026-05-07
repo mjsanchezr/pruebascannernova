@@ -1,0 +1,92 @@
+name: 'Auditoría de la Interfaz - Verificación técnica previa'
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'feature/**'
+    paths:
+      - 'src/**'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch a evaluar'
+        required: true
+        default: 'main'
+      scn_override:
+        description: 'URL del servicio de calificaciones (opcional)'
+        required: false
+        type: string
+
+jobs:
+  audit:
+    name: 'Verificación técnica previa - src/'
+    runs-on: ubuntu-latest
+    if: contains(github.repository, 'proyecto-terminal-nova-')
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Descargar script de verificación
+        run: |
+          mkdir -p .grading
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/project-audit.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/project-audit/structure.js"
+
+          if [ ! -s .grading/project-audit.js ]; then
+            echo "::error::No se pudo descargar el script de verificación."
+            exit 1
+          fi
+
+      - name: Instalar dependencias
+        run: npm install --no-save cheerio
+
+      - name: Ejecutar verificación
+        id: audit
+        run: node .grading/project-audit.js
+
+      - name: Reportar al SCN Backend
+        if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
+        run: |
+          SCORE="${{ steps.audit.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
+            -H "Content-Type: application/json" \
+            -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
+            -d "{
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"87101\",
+              \"scoreRaw\": ${SCORE},
+              \"scoreMax\": 20,
+              \"isPreliminary\": true,
+              \"commitSha\": \"${{ github.sha }}\",
+              \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }" \
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - verificación no sincronizada."
+
+      - name: Resumen
+        if: always()
+        run: |
+          SCORE="${{ steps.audit.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+          echo "## 🔍 Auditoría de la Interfaz - Verificación técnica previa" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Puntuación técnica preliminar: ${SCORE}/20**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "> Esta puntuación refleja verificaciones estructurales automáticas." >> $GITHUB_STEP_SUMMARY
+          echo "> La nota final la asigna el inspector mediante rúbrica manual." >> $GITHUB_STEP_SUMMARY
+          echo "> Puedes hacer *push* múltiples veces para mejorar tu puntuación antes del *deadline*." >> $GITHUB_STEP_SUMMARY

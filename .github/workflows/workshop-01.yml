@@ -1,4 +1,4 @@
-name: 'Taller 01 — Manual del Nuevo Operador'
+name: 'Taller 01 - Manual del Nuevo Operador'
 
 on:
   push:
@@ -12,6 +12,10 @@ on:
         description: 'Branch del estudiante a evaluar'
         required: true
         default: 'feature/workshop-01-operator-manual'
+      scn_override:
+        description: 'URL del servicio de calificaciones'
+        required: false
+        type: string
 
 jobs:
   grade:
@@ -50,13 +54,15 @@ jobs:
 
       - name: Report score to SCN
         if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
         run: |
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
 
           STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
 
-          curl -sfX POST "${{ secrets.SCN_ENDPOINT }}/webhooks/github" \
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
             -H "Content-Type: application/json" \
             -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
             -d "{
@@ -67,14 +73,14 @@ jobs:
               \"commitSha\": \"${{ github.sha }}\",
               \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
             }" \
-            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible — nota no sincronizada."
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota no sincronizada."
 
       - name: Summary
         if: always()
         run: |
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
-          echo "## 🛫 Taller 01 — Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "## 🛫 Taller 01 - Resultado" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Puntaje de estructura: ${SCORE}/12**" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

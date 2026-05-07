@@ -1,4 +1,4 @@
-name: 'Workshop 03 — Torre de Control Meteorológica'
+name: 'Taller 03 — Torre de Control Meteorológica'
 
 on:
   push:
@@ -6,6 +6,16 @@ on:
       - 'feature/workshop-03-*'
     paths:
       - 'workshops/workshop-03/**'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch del estudiante a evaluar'
+        required: true
+        default: 'feature/workshop-03-weather-tower'
+      scn_override:
+        description: 'URL del servicio de calificaciones (opcional)'
+        required: false
+        type: string
 
 jobs:
   grade:
@@ -15,13 +25,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Download grading script
+      - name: Descargar script de corrección
         id: download
         run: |
           mkdir -p .grading
@@ -33,29 +45,58 @@ jobs:
 
           if [ "$HTTP_CODE" != "200" ] || [ ! -s .grading/workshop-03.js ]; then
             echo "available=false" >> $GITHUB_OUTPUT
-            echo "::notice::Los tests de Workshop 03 aún no están disponibles."
+            echo "::notice::El script de corrección del Taller 03 aún no está disponible. Se publicará junto al enunciado."
           else
             echo "available=true" >> $GITHUB_OUTPUT
           fi
 
-      - name: Install test dependencies
+      - name: Instalar dependencias
         if: steps.download.outputs.available == 'true'
         run: npm install --no-save cheerio
 
-      - name: Run grading
+      - name: Ejecutar corrección
         if: steps.download.outputs.available == 'true'
         id: grading
         run: node .grading/workshop-03.js
 
-      - name: Summary
+      - name: Reportar al SCN Backend
+        # Solo reporta si el script está disponible y hay una nota real que registrar.
+        if: always() && steps.download.outputs.available == 'true'
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
+        run: |
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
+            -H "Content-Type: application/json" \
+            -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
+            -d "{
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87105\",
+              \"scoreRaw\": ${SCORE},
+              \"scoreMax\": 20,
+              \"commitSha\": \"${{ github.sha }}\",
+              \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }" \
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible — nota no sincronizada."
+
+      - name: Resumen
+        if: always()
         run: |
           if [ "${{ steps.download.outputs.available }}" != "true" ]; then
-            echo "## 🛫 Taller 03" >> $GITHUB_STEP_SUMMARY
+            echo "## 🌩️ Taller 03 — Torre de Control Meteorológica" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Los tests de este taller aún no están disponibles. Se publicarán junto al enunciado." >> $GITHUB_STEP_SUMMARY
+            echo "Los tests de este taller aún no están disponibles." >> $GITHUB_STEP_SUMMARY
+            echo "Se publicarán junto al enunciado del Taller 03." >> $GITHUB_STEP_SUMMARY
           else
-            SCORE=${{ steps.grading.outputs.score || '0' }}
-            echo "## 🛫 Taller 03 — Resultado" >> $GITHUB_STEP_SUMMARY
+            SCORE="${{ steps.grading.outputs.score }}"
+            if [ -z "$SCORE" ]; then SCORE="0"; fi
+            echo "## 🌩️ Taller 03 — Torre de Control Meteorológica · Resultado" >> $GITHUB_STEP_SUMMARY
             echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**Puntaje: ${SCORE}/20**" >> $GITHUB_STEP_SUMMARY
+            echo "**Puntaje automático: ${SCORE}/20**" >> $GITHUB_STEP_SUMMARY
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "_Evaluación 100% automática. La nota registrada en Canvas es la de este Action._" >> $GITHUB_STEP_SUMMARY
           fi

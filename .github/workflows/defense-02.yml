@@ -1,0 +1,128 @@
+name: 'Defensa Express #2 - Correctivos FIDS'
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch del estudiante a evaluar'
+        required: true
+        default: 'defense/workshop-02-fids-panel'
+      scn_override:
+        description: 'URL del servicio de calificaciones (opcional)'
+        required: false
+        type: string
+
+jobs:
+  grade:
+    name: 'Corrección Defensa Express #2'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Verificar que el disparador es el profesor
+        run: |
+          if [ "${{ github.actor }}" != "rlarac" ]; then
+            echo "::error::Este workflow solo puede ser disparado por el profesor."
+            exit 1
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.branch }}
+          fetch-depth: 0
+
+      - name: Verificar integridad del branch de defensa
+        id: integrity
+        run: |
+          BRANCH="${{ github.event.inputs.branch }}"
+
+          # Timestamp real del último commit (funciona en workflow_dispatch)
+          COMMIT_TS=$(git log -1 --format="%ci" HEAD)
+          COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+
+          # Contar commits exclusivos del branch de defensa
+          # (commits que no están en feature/workshop-02-fids-panel)
+          BASE="feature/workshop-02-fids-panel"
+          COMMIT_COUNT=$(git rev-list --count origin/${BASE}..HEAD 2>/dev/null || echo "?")
+
+          echo "commit_ts=${COMMIT_TS}"     >> $GITHUB_OUTPUT
+          echo "commit_sha=${COMMIT_SHA}"   >> $GITHUB_OUTPUT
+          echo "commit_count=${COMMIT_COUNT}" >> $GITHUB_OUTPUT
+
+          echo "Branch   : ${BRANCH}"
+          echo "Commits  : ${COMMIT_COUNT}"
+          echo "Timestamp: ${COMMIT_TS}"
+          echo "SHA      : ${COMMIT_SHA}"
+
+          if [ "$COMMIT_COUNT" != "1" ] && [ "$COMMIT_COUNT" != "?" ]; then
+            echo "::warning::El branch tiene ${COMMIT_COUNT} commit(s). Se esperaba 1 (un solo push)."
+          fi
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Descargar script de corrección
+        run: |
+          mkdir -p .grading
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/defense-02.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/defense-02/structure.js"
+
+          if [ ! -s .grading/defense-02.js ]; then
+            echo "::error::No se pudo descargar el script de corrección."
+            exit 1
+          fi
+
+      - name: Instalar dependencias
+        run: npm install --no-save cheerio
+
+      - name: Ejecutar corrección
+        id: grading
+        run: node .grading/defense-02.js
+
+      - name: Reportar al SCN Backend
+        if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
+        run: |
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
+            -H "Content-Type: application/json" \
+            -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
+            -d "{
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87107\",
+              \"scoreRaw\": ${SCORE},
+              \"scoreMax\": 5,
+              \"commitSha\": \"${{ steps.integrity.outputs.commit_sha }}\",
+              \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }" \
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota pendiente de sincronización."
+
+      - name: Resumen (visible al profesor)
+        if: always()
+        run: |
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+          COUNT="${{ steps.integrity.outputs.commit_count }}"
+          WARN=""
+          if [ "$COUNT" != "1" ] && [ "$COUNT" != "?" ]; then
+            WARN=" ⚠️ (se esperaba 1)"
+          fi
+
+          echo "## 🛫 Defensa Express #2 - Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Campo | Valor |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Estudiante | \`${{ github.event.inputs.branch }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Puntaje autograding | **${SCORE}/5** |" >> $GITHUB_STEP_SUMMARY
+          echo "| Commits en branch | ${COUNT}${WARN} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Timestamp último commit | ${{ steps.integrity.outputs.commit_ts }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| SHA | \`${{ steps.integrity.outputs.commit_sha }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| Run | ${{ github.run_id }} |" >> $GITHUB_STEP_SUMMARY
