@@ -28,6 +28,17 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
 
+      - name: Get evaluated commit metadata
+        id: commit_meta
+        run: |
+          COMMIT_TS=$(git log -1 --format="%cI" HEAD)
+          COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+          EVALUATED_BRANCH=$(git branch --show-current)
+          if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref_name }}"; fi
+          echo "commit_ts=${COMMIT_TS}" >> $GITHUB_OUTPUT
+          echo "commit_sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
+          echo "evaluated_branch=${EVALUATED_BRANCH}" >> $GITHUB_OUTPUT
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
@@ -70,7 +81,9 @@ jobs:
               \"assignmentKey\": \"CANVAS_87104\",
               \"scoreRaw\": ${SCORE},
               \"scoreMax\": 20,
-              \"commitSha\": \"${{ github.sha }}\",
+              \"commitSha\": \"${{ steps.commit_meta.outputs.commit_sha }}\",
+              \"commitTimestamp\": \"${{ steps.commit_meta.outputs.commit_ts }}\",
+              \"evaluatedBranch\": \"${{ steps.commit_meta.outputs.evaluated_branch }}\",
               \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
             }" \
             -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota no sincronizada."

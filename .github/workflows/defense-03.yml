@@ -39,6 +39,8 @@ jobs:
           # Timestamp y SHA real del último commit
           COMMIT_TS=$(git log -1 --format="%ci" HEAD)
           COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+          EVALUATED_BRANCH=$(git branch --show-current)
+          if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${BRANCH}"; fi
 
           # Contar commits exclusivos del branch de defensa respecto al main del proyecto.
           # El proyecto vive en main (a diferencia de los talleres que usan feature branches).
@@ -46,6 +48,7 @@ jobs:
 
           echo "commit_ts=${COMMIT_TS}"       >> $GITHUB_OUTPUT
           echo "commit_sha=${COMMIT_SHA}"     >> $GITHUB_OUTPUT
+          echo "evaluated_branch=${EVALUATED_BRANCH}" >> $GITHUB_OUTPUT
           echo "commit_count=${COMMIT_COUNT}" >> $GITHUB_OUTPUT
 
           echo "Branch   : ${BRANCH}"
@@ -100,6 +103,8 @@ jobs:
               \"scoreRaw\": ${SCORE},
               \"scoreMax\": 5,
               \"commitSha\": \"${{ steps.integrity.outputs.commit_sha }}\",
+              \"commitTimestamp\": \"${{ steps.integrity.outputs.commit_ts }}\",
+              \"evaluatedBranch\": \"${{ steps.integrity.outputs.evaluated_branch }}\",
               \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
             }" \
             -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota pendiente de sincronización."

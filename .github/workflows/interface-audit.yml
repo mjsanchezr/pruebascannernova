@@ -30,36 +30,78 @@ jobs:
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
 
+      - name: Get evaluated commit metadata
+        id: commit_meta
+        run: |
+          COMMIT_TS=$(git log -1 --format="%cI" HEAD)
+          COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+          EVALUATED_BRANCH=$(git branch --show-current)
+          if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref_name }}"; fi
+          echo "commit_ts=${COMMIT_TS}" >> $GITHUB_OUTPUT
+          echo "commit_sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
+          echo "evaluated_branch=${EVALUATED_BRANCH}" >> $GITHUB_OUTPUT
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
-      - name: Descargar script de verificación
+      - name: Descargar scripts de verificación
         run: |
           mkdir -p .grading
           curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
-            -o .grading/project-audit.js \
-            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/project-audit/structure.js"
+            -o .grading/interface-audit.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/interface-audit/structure.js"
 
-          if [ ! -s .grading/project-audit.js ]; then
-            echo "::error::No se pudo descargar el script de verificación."
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/playwright-checks.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/interface-audit/playwright-checks.js"
+
+          if [ ! -s .grading/interface-audit.js ]; then
+            echo "::error::No se pudo descargar el script de verificación estática."
             exit 1
           fi
 
-      - name: Instalar dependencias
+      - name: Instalar dependencias estáticas
         run: npm install --no-save cheerio
 
-      - name: Ejecutar verificación
+      - name: Ejecutar verificación estática
         id: audit
-        run: node .grading/project-audit.js
+        run: node .grading/interface-audit.js
+
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Ejecutar verificación Playwright
+        id: pw_audit
+        continue-on-error: true
+        run: node .grading/playwright-checks.js
+
+      - name: Calcular puntuación total
+        id: total
+        env:
+          STATIC_SCORE: ${{ steps.audit.outputs.score }}
+          PW_SCORE: ${{ steps.pw_audit.outputs.playwright_score }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const s = parseFloat(process.env.STATIC_SCORE || '0') || 0;
+            const p = parseFloat(process.env.PW_SCORE || '0') || 0;
+            const total = Math.round((s + p) * 1000) / 1000;
+            console.log('Estático : ' + s.toFixed(3) + ' / 16');
+            console.log('Playwright: ' + p.toFixed(3) + ' / 4');
+            console.log('Total     : ' + total.toFixed(3) + ' / 20');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'score=' + total + '\n');
+          "
 
       - name: Reportar al SCN Backend
         if: always()
         env:
           SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
         run: |
-          SCORE="${{ steps.audit.outputs.score }}"
+          SCORE="${{ steps.total.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
 
           STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
@@ -69,11 +111,13 @@ jobs:
             -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
             -d "{
               \"githubUsername\": \"${STUDENT}\",
-              \"assignmentKey\": \"87101\",
+              \"assignmentKey\": \"CANVAS_87101\",
               \"scoreRaw\": ${SCORE},
               \"scoreMax\": 20,
               \"isPreliminary\": true,
-              \"commitSha\": \"${{ github.sha }}\",
+              \"commitSha\": \"${{ steps.commit_meta.outputs.commit_sha }}\",
+              \"commitTimestamp\": \"${{ steps.commit_meta.outputs.commit_ts }}\",
+              \"evaluatedBranch\": \"${{ steps.commit_meta.outputs.evaluated_branch }}\",
               \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
             }" \
             -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - verificación no sincronizada."
@@ -81,7 +125,7 @@ jobs:
       - name: Resumen
         if: always()
         run: |
-          SCORE="${{ steps.audit.outputs.score }}"
+          SCORE="${{ steps.total.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
           echo "## 🔍 Auditoría de la Interfaz - Verificación técnica previa" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
