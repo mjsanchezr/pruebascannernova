@@ -36,7 +36,7 @@ jobs:
         run: |
           BRANCH="${{ github.event.inputs.branch }}"
 
-          COMMIT_TS=$(git log -1 --format="%ci" HEAD)
+          COMMIT_TS=$(git log -1 --format="%cI" HEAD)
           COMMIT_SHA=$(git log -1 --format="%H" HEAD)
           EVALUATED_BRANCH=$(git branch --show-current)
           if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${BRANCH}"; fi
