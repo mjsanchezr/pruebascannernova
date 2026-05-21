@@ -1,25 +1,117 @@
 <!DOCTYPE html>
 <html lang="es-VE">
+
 <head>
+    <!-- Se declaran los metadatos básicos. charset garantiza la correcta decodificación de caracteres especiales, y viewport asegura que el diseño sea responsive, controlando la escala inicial en dispositivos móviles. -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Terminal Nova — SCADA Control</title>
+    <title>Terminal Nova</title>
+    <!-- Se enlaza la hoja de estilos externa para mantener la separación de responsabilidades (Separation of Concerns) -->
     <link rel="stylesheet" href="styles/main.css" />
 </head>
+
 <body>
-    <header>
-        <h1>Terminal Nova — SCADA Control</h1>
-        <p>Sistema de Manejo de Equipaje (BHS)</p>
-    </header>
+    <!-- Checkbox Hack: Permite mantener estado (checked/unchecked) en CSS puro, posibilitando el cambio de tema sin depender de JavaScript. Accesibilidad: aria-label provee contexto a lectores de pantalla. -->
+    <input type="checkbox" id="theme-toggle" class="theme-toggle-input" aria-label="Toggle dark mode" />
 
-    <main>
-        <p>Bienvenido, Operador. Este es el punto de entrada de tu consola de control.</p>
-    </main>
+    <!-- Contenedor principal para delegar los estilos temáticos mediante variables CSS basándose en el estado del checkbox hermano -->
+    <div class="app-wrapper">
+        <div class="global-controls flex-end">
+            <!-- Label vinculado al input checkbox a través del atributo 'for'. Permite accionar el cambio de estado con un área táctil mayor. -->
+            <label for="theme-toggle" class="theme-toggle-label">Toggle Theme</label>
+        </div>
 
-    <footer>
-        <p>&copy; 2026 Terminal Nova — UCAB Ingeniería Informática</p>
-    </footer>
+        <!-- ============================================== -->
+        <!-- PASSENGER APP (Mobile)                         -->
+        <!-- ============================================== -->
+        <!-- Oculto o visible mediante Media Queries según la resolución del dispositivo, implementando diseño adaptativo -->
+        <div id="passenger-app" class="passenger-app">
+            <!-- El landmark <header> define la cabecera de esta vista, agrupando elementos introductorios -->
+            <header class="app-header flex-center">
+                <h1>Terminal Nova</h1>
+            </header>
 
+            <!-- El landmark <main> envuelve el contenido principal, crítico para la navegación por teclado y lectores de pantalla -->
+            <main class="app-main flex-column">
+                <!-- Se utiliza <section> para agrupar temáticamente la funcionalidad de búsqueda -->
+                <section class="pnr-search-section">
+                    <!-- Formulario semántico para recopilar la información del usuario -->
+                    <form id="pnr-form" class="pnr-form">
+                        <!-- <fieldset> y <legend> agrupan lógicamente los controles del formulario para mayor accesibilidad -->
+                        <fieldset class="form-fieldset">
+                            <legend class="form-legend">Find Your Baggage</legend>
+                            <div class="form-group flex-column">
+                                <!-- El atributo 'for' enlaza la etiqueta con el input correspondiente -->
+                                <label for="pnr-input">Enter PNR Code</label>
+                                <!-- inputmode="search" optimiza el teclado virtual en móviles; maxlength="6" previene entrada errónea -->
+                                <input type="text" id="pnr-input" name="pnr" maxlength="6" inputmode="search"
+                                    placeholder="E.g. A1B2C3" required="required" class="pnr-input" />
+                            </div>
+                            <!-- Botón de envío semántico -->
+                            <button type="submit" class="primary-btn flex-center">Search</button>
+                        </fieldset>
+                    </form>
+                </section>
+
+                <section class="baggage-results">
+                    <!-- Contenedor vacío preparado para inyección dinámica de datos (DOM Manipulation) -->
+                    <div id="passenger-baggage-list" class="baggage-list"></div>
+                </section>
+
+                <section class="announcements">
+                    <!-- aria-live="polite" notifica a las tecnologías de asistencia sobre cambios en el contenido sin interrumpir abruptamente al usuario -->
+                    <div id="passenger-announcements" aria-live="polite" class="live-region"></div>
+                </section>
+            </main>
+
+            <!-- Landmark <footer> para información de cierre y derechos de autor -->
+            <footer class="app-footer flex-center">
+                <p>&copy; 2026 Terminal Nova Passenger</p>
+            </footer>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- SCADA CONSOLE (Desktop)                        -->
+        <!-- ============================================== -->
+        <div id="scada-console" class="scada-console">
+            <header class="scada-header flex-between">
+                <h1>SCADA Control — BHS</h1>
+                <div class="system-status flex-center">
+                    <!-- Uso obligatorio de texto alternativo (alt) para imágenes, fundamental en WCAG -->
+                    <img src="assets/status-ok.svg" alt="System status: Operational" class="status-icon" />
+                </div>
+            </header>
+
+            <div class="scada-layout">
+                <!-- <aside> semántico para contenido tangencial, en este caso los filtros y navegación lateral -->
+                <aside class="scada-sidebar">
+                    <nav aria-label="SCADA Navigation">
+                        <ul id="scada-filters" class="filter-list flex-column"></ul>
+                    </nav>
+                </aside>
+
+                <main class="scada-main">
+                    <section class="monitoring-section flex-column">
+                        <h2>Live Baggage Monitoring</h2>
+                        <div id="scada-baggage-grid" class="baggage-grid"></div>
+                    </section>
+                </main>
+
+                <!-- Segundo <aside> para información complementaria (alertas del sistema) -->
+                <aside class="scada-alerts flex-column">
+                    <h2>System Alerts</h2>
+                    <div id="scada-alerts-container" aria-live="polite" class="live-region"></div>
+                </aside>
+            </div>
+
+            <footer class="scada-footer flex-center">
+                <p>Authorized Personnel Only - &copy; 2026 Terminal Nova</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Carga de scripts pospuesta hasta el final del body para no bloquear el renderizado inicial del HTML -->
     <script src="scripts/app.js"></script>
 </body>
+
 </html>
