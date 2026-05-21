@@ -1,0 +1,182 @@
+name: 'Auditoría de la Interfaz - Verificación técnica previa'
+
+on:
+  push:
+    branches:
+      - 'main'
+      - 'feature/**'
+    paths:
+      - 'src/**'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch a evaluar'
+        required: true
+        default: 'main'
+      scn_override:
+        description: 'URL del servicio de calificaciones (opcional)'
+        required: false
+        type: string
+
+jobs:
+  audit:
+    name: 'Verificación técnica previa - src/'
+    runs-on: ubuntu-latest
+    if: contains(github.repository, 'proyecto-terminal-nova-')
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
+
+      - name: Get evaluated commit metadata
+        id: commit_meta
+        run: |
+          COMMIT_TS=$(git log -1 --format="%cI" HEAD)
+          COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+          EVALUATED_BRANCH=$(git branch --show-current)
+          if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref_name }}"; fi
+          echo "commit_ts=${COMMIT_TS}" >> $GITHUB_OUTPUT
+          echo "commit_sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
+          echo "evaluated_branch=${EVALUATED_BRANCH}" >> $GITHUB_OUTPUT
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Descargar scripts de verificación
+        run: |
+          mkdir -p .grading
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/interface-audit.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/interface-audit/structure.js"
+
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+            -o .grading/playwright-checks.js \
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/interface-audit/playwright-checks.js"
+
+          if [ ! -s .grading/interface-audit.js ]; then
+            echo "::error::No se pudo descargar el script de verificación estática."
+            exit 1
+          fi
+
+      - name: Instalar dependencias estáticas
+        run: npm install --no-save cheerio
+
+      - name: Ejecutar verificación estática
+        id: audit
+        env:
+          DEBUG_GRADING: '1'
+        run: node .grading/interface-audit.js | tee /tmp/static-detail.txt
+
+      - name: Instalar Playwright y Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Ejecutar verificación Playwright
+        id: pw_audit
+        continue-on-error: true
+        env:
+          DEBUG_GRADING: '1'
+        run: node .grading/playwright-checks.js | tee /tmp/pw-detail.txt
+
+      - name: Calcular puntuación total
+        id: total
+        env:
+          STATIC_SCORE: ${{ steps.audit.outputs.score }}
+          PW_SCORE: ${{ steps.pw_audit.outputs.playwright_score }}
+        run: |
+          node -e "
+            const fs = require('fs');
+            const s = parseFloat(process.env.STATIC_SCORE || '0') || 0;
+            const p = parseFloat(process.env.PW_SCORE || '0') || 0;
+            const total = Math.round((s + p) * 1000) / 1000;
+            console.log('Estático : ' + s.toFixed(3) + ' / 16');
+            console.log('Playwright: ' + p.toFixed(3) + ' / 4');
+            console.log('Total     : ' + total.toFixed(3) + ' / 20');
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'score=' + total + '\n');
+          "
+
+      - name: Reportar al SCN Backend
+        if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
+          SCN_API_KEY: ${{ secrets.SCN_API_KEY }}
+        run: |
+          SCORE="${{ steps.total.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          if [ -z "${SCN_ENDPOINT}" ]; then
+            echo "::error::SCN_ENDPOINT secret no está disponible en este repositorio."
+            echo "⚠️ SCN no disponible - secret no configurado."
+            exit 0
+          fi
+
+          echo "SCN_ENDPOINT configurado (longitud: ${#SCN_ENDPOINT} chars)"
+          echo "Intentando POST a ${SCN_ENDPOINT}/webhooks/github ..."
+
+          HTTP_CODE=$(curl -sX POST "${SCN_ENDPOINT}/webhooks/github" \
+            -H "Content-Type: application/json" \
+            -H "X-SCN-API-Key: ${SCN_API_KEY}" \
+            -d "{
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87101\",
+              \"scoreRaw\": ${SCORE},
+              \"scoreMax\": 20,
+              \"isPreliminary\": true,
+              \"commitSha\": \"${{ steps.commit_meta.outputs.commit_sha }}\",
+              \"commitTimestamp\": \"${{ steps.commit_meta.outputs.commit_ts }}\",
+              \"evaluatedBranch\": \"${{ steps.commit_meta.outputs.evaluated_branch }}\",
+              \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }" \
+            -w "%{http_code}" \
+            -o /tmp/scn_response.txt \
+            --connect-timeout 10 \
+            --max-time 30 2>&1 || echo "000")
+
+          echo "SCN HTTP status: ${HTTP_CODE}"
+          if [ -s /tmp/scn_response.txt ]; then
+            echo "SCN response body: $(cat /tmp/scn_response.txt)"
+          fi
+
+          if [ "${HTTP_CODE}" = "000" ]; then
+            echo "::error::No se pudo conectar al backend SCN. Verifica que el servidor sea accesible desde internet (no solo desde tu red local)."
+            echo "⚠️ SCN no disponible - verificación no sincronizada."
+          elif [ "${HTTP_CODE}" -lt 200 ] || [ "${HTTP_CODE}" -ge 300 ]; then
+            echo "::error::SCN respondió con HTTP ${HTTP_CODE}."
+            echo "⚠️ SCN no disponible - verificación no sincronizada."
+          else
+            echo "✅ Reporte enviado al SCN exitosamente."
+          fi
+
+      - name: Resumen
+        if: always()
+        run: |
+          SCORE="${{ steps.total.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+          {
+            echo "## Auditoría de la Interfaz — Verificación técnica previa"
+            echo ""
+            echo "**Puntuación técnica preliminar: ${SCORE} / 20**"
+            echo ""
+            echo "### Verificación estática (máx. 16 pts)"
+            echo ""
+            echo '```'
+            [ -f /tmp/static-detail.txt ] && cat /tmp/static-detail.txt || echo "(sin detalle)"
+            echo '```'
+            echo ""
+            echo "### Verificación Playwright (máx. 4 pts)"
+            echo ""
+            echo '```'
+            [ -f /tmp/pw-detail.txt ] && cat /tmp/pw-detail.txt || echo "(sin detalle)"
+            echo '```'
+            echo ""
+            echo "> Esta puntuación refleja verificaciones estructurales automáticas."
+            echo "> La nota final la asigna el inspector mediante rúbrica manual."
+            echo "> Puedes hacer *push* múltiples veces para mejorar tu puntuación antes del *deadline*."
+          } >> $GITHUB_STEP_SUMMARY

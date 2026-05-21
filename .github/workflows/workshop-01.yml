@@ -1,4 +1,4 @@
-name: 'Workshop 01 — Manual del Nuevo Operador'
+name: 'Taller 01 - Manual del Nuevo Operador'
 
 on:
   push:
@@ -12,6 +12,10 @@ on:
         description: 'Branch del estudiante a evaluar'
         required: true
         default: 'feature/workshop-01-operator-manual'
+      scn_override:
+        description: 'URL del servicio de calificaciones'
+        required: false
+        type: string
 
 jobs:
   grade:
@@ -23,6 +27,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
+
+      - name: Get evaluated commit metadata
+        id: commit_meta
+        run: |
+          COMMIT_TS=$(git log -1 --format="%cI" HEAD)
+          COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+          EVALUATED_BRANCH=$(git branch --show-current)
+          if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref_name }}"; fi
+          echo "commit_ts=${COMMIT_TS}" >> $GITHUB_OUTPUT
+          echo "commit_sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
+          echo "evaluated_branch=${EVALUATED_BRANCH}" >> $GITHUB_OUTPUT
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -50,29 +65,35 @@ jobs:
 
       - name: Report score to SCN
         if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
         run: |
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
 
-          curl -sfX POST "${{ secrets.SCN_ENDPOINT }}/webhooks/github" \
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
             -H "Content-Type: application/json" \
             -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
             -d "{
-              \"githubUsername\": \"${{ github.actor }}\",
-              \"workshopNumber\": 1,
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87103\",
               \"scoreRaw\": ${SCORE},
               \"scoreMax\": 12,
-              \"commitSha\": \"${{ github.sha }}\",
+              \"commitSha\": \"${{ steps.commit_meta.outputs.commit_sha }}\",
+              \"commitTimestamp\": \"${{ steps.commit_meta.outputs.commit_ts }}\",
+              \"evaluatedBranch\": \"${{ steps.commit_meta.outputs.evaluated_branch }}\",
               \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
             }" \
-            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible — nota no sincronizada."
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota no sincronizada."
 
       - name: Summary
         if: always()
         run: |
           SCORE="${{ steps.grading.outputs.score }}"
           if [ -z "$SCORE" ]; then SCORE="0"; fi
-          echo "## 🛫 Taller 01 — Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "## 🛫 Taller 01 - Resultado" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "**Puntaje de estructura: ${SCORE}/12**" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY

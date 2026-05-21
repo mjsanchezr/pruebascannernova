@@ -1,4 +1,4 @@
-name: 'Workshop 02 — Panel de Vuelos FIDS'
+name: 'Taller 02 - Panel FIDS'
 
 on:
   push:
@@ -6,6 +6,16 @@ on:
       - 'feature/workshop-02-*'
     paths:
       - 'workshops/workshop-02/**'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch del estudiante a evaluar'
+        required: true
+        default: 'feature/workshop-02-fids-panel'
+      scn_override:
+        description: 'URL del servicio de calificaciones'
+        required: false
+        type: string
 
 jobs:
   grade:
@@ -15,6 +25,19 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref }}
+
+      - name: Get evaluated commit metadata
+        id: commit_meta
+        run: |
+          COMMIT_TS=$(git log -1 --format="%cI" HEAD)
+          COMMIT_SHA=$(git log -1 --format="%H" HEAD)
+          EVALUATED_BRANCH=$(git branch --show-current)
+          if [ -z "$EVALUATED_BRANCH" ]; then EVALUATED_BRANCH="${{ github.event_name == 'workflow_dispatch' && github.event.inputs.branch || github.ref_name }}"; fi
+          echo "commit_ts=${COMMIT_TS}" >> $GITHUB_OUTPUT
+          echo "commit_sha=${COMMIT_SHA}" >> $GITHUB_OUTPUT
+          echo "evaluated_branch=${EVALUATED_BRANCH}" >> $GITHUB_OUTPUT
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -22,40 +45,64 @@ jobs:
           node-version: '20'
 
       - name: Download grading script
-        id: download
         run: |
           mkdir -p .grading
-          HTTP_CODE=$(curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
+          curl -sfH "Authorization: token ${{ secrets.GRADING_PAT }}" \
             -o .grading/workshop-02.js \
-            -w "%{http_code}" \
-            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/workshop-02/structure.js" \
-            || true)
+            "https://raw.githubusercontent.com/${{ github.repository_owner }}/nova-grading/main/workshop-02/structure.js"
 
-          if [ "$HTTP_CODE" != "200" ] || [ ! -s .grading/workshop-02.js ]; then
-            echo "available=false" >> $GITHUB_OUTPUT
-            echo "::notice::Los tests de Workshop 02 aún no están disponibles."
-          else
-            echo "available=true" >> $GITHUB_OUTPUT
+          if [ ! -s .grading/workshop-02.js ]; then
+            echo "::error::No se pudo descargar el script de corrección."
+            exit 1
           fi
 
       - name: Install test dependencies
-        if: steps.download.outputs.available == 'true'
         run: npm install --no-save cheerio
 
       - name: Run grading
-        if: steps.download.outputs.available == 'true'
         id: grading
         run: node .grading/workshop-02.js
 
-      - name: Summary
+      - name: Report score to SCN
+        if: always()
+        env:
+          SCN_ENDPOINT: ${{ (github.event_name == 'workflow_dispatch' && github.actor == 'rlarac' && inputs.scn_override != '') && inputs.scn_override || secrets.SCN_ENDPOINT }}
         run: |
-          if [ "${{ steps.download.outputs.available }}" != "true" ]; then
-            echo "## 🛫 Taller 02" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "Los tests de este taller aún no están disponibles. Se publicarán junto al enunciado." >> $GITHUB_STEP_SUMMARY
-          else
-            SCORE=${{ steps.grading.outputs.score || '0' }}
-            echo "## 🛫 Taller 02 — Resultado" >> $GITHUB_STEP_SUMMARY
-            echo "" >> $GITHUB_STEP_SUMMARY
-            echo "**Puntaje: ${SCORE}/20**" >> $GITHUB_STEP_SUMMARY
-          fi
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+
+          STUDENT=$(echo "${{ github.repository }}" | sed 's/.*proyecto-terminal-nova-//')
+
+          curl -sfX POST "${SCN_ENDPOINT}/webhooks/github" \
+            -H "Content-Type: application/json" \
+            -H "X-SCN-API-Key: ${{ secrets.SCN_API_KEY }}" \
+            -d "{
+              \"githubUsername\": \"${STUDENT}\",
+              \"assignmentKey\": \"CANVAS_87104\",
+              \"scoreRaw\": ${SCORE},
+              \"scoreMax\": 20,
+              \"commitSha\": \"${{ steps.commit_meta.outputs.commit_sha }}\",
+              \"commitTimestamp\": \"${{ steps.commit_meta.outputs.commit_ts }}\",
+              \"evaluatedBranch\": \"${{ steps.commit_meta.outputs.evaluated_branch }}\",
+              \"workflowRunUrl\": \"${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"
+            }" \
+            -w "\nSCN status: %{http_code}\n" || echo "⚠️ SCN no disponible - nota no sincronizada."
+
+      - name: Summary
+        if: always()
+        run: |
+          SCORE="${{ steps.grading.outputs.score }}"
+          if [ -z "$SCORE" ]; then SCORE="0"; fi
+          echo "## 🖥️ Taller 02 - Panel FIDS · Resultado" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Puntaje automático: ${SCORE}/20**" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Bloque | Descripción | Pts máx |" >> $GITHUB_STEP_SUMMARY
+          echo "|--------|-------------|---------|" >> $GITHUB_STEP_SUMMARY
+          echo "| A | HTML Semántico | 4 |" >> $GITHUB_STEP_SUMMARY
+          echo "| B | Variables CSS y sistema de temas | 5 |" >> $GITHUB_STEP_SUMMARY
+          echo "| C | Layout con Grid y Flexbox | 5 |" >> $GITHUB_STEP_SUMMARY
+          echo "| D | Responsive Design | 4 |" >> $GITHUB_STEP_SUMMARY
+          echo "| E | Estado de vuelo coloreado | 2 |" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "_Evaluación 100% automática. La nota registrada en Canvas es la de este Action._" >> $GITHUB_STEP_SUMMARY
