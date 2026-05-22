@@ -633,3 +633,23 @@ body {
 .bag-rush {
   animation: rush-pulse 1.5s ease-in-out infinite;
 }
+
+/* Estilos para las tarjetas inyectadas por JS */
+.baggage-card {
+  background-color: var(--color-bg-base);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+  margin-bottom: var(--spacing-md);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.baggage-card p {
+  margin: var(--spacing-xs) 0;
+  font-size: var(--font-size-sm);
+}
+
+.baggage-card strong {
+  color: var(--color-text-title);
+}
