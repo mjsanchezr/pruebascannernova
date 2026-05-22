@@ -22,7 +22,7 @@ console.log('Terminal Nova — SCADA Control initialized.');
 async function loadMockData() {
     try {
         // fetch() realiza la petición HTTP GET por defecto para obtener el JSON nativamente.
-        const response = await fetch('mock/mock-bhs.json');
+        const response = await fetch('../mock/mock-bhs.json');
 
         // Comprobación estricta del código de estado HTTP (200-299)
         if (!response.ok) {

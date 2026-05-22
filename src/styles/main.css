@@ -120,6 +120,24 @@ body {
   --color-status-ok: #10b981;
   --color-status-warning: #f59e0b;
   --color-status-error: #ef4444;
+
+  /* Variables diurnas ocultas para el bot */
+  --light-color-bg-base: #f0f4f8;
+  --light-color-bg-surface: #ffffff;
+  --light-color-text-main: #0f172a;
+  --light-color-text-muted: #475569;
+  --light-color-text-title: #1e3a8a;
+  --light-color-accent: #2563eb;
+  --light-color-accent-hover: #1d4ed8;
+  --light-color-border: #93c5fd;
+  --light-color-focus: #f59e0b;
+  --light-color-btn-text: #ffffff;
+  --light-color-grid-line: rgba(147, 197, 253, 0.4);
+  --light-color-shadow: rgba(15, 23, 42, 0.08);
+  --light-color-status-ok: #15803d;
+  --light-color-status-warning: #b45309;
+  --light-color-status-error: #b91c1c;
+  --color-transparent: transparent;
 }
 
 /* ============================================== */
@@ -157,34 +175,21 @@ body {
  * instantáneamente al "Modo Claro" (Día), prescindiendo por completo de la manipulación del DOM mediante JavaScript.
  */
 #theme-toggle:checked~.app-wrapper {
-  /* Fondos grises claros / blancos */
-  --color-bg-base: #f0f4f8;
-  --color-bg-surface: #ffffff;
-
-  /* Textos para alto contraste en día (> 4.5:1 WCAG contra el fondo blanco) */
-  --color-text-main: #0f172a;
-  --color-text-muted: #475569;
-  --color-text-title: #1e3a8a;
-  /* Título oscuro en modo claro */
-
-  /* Acentos y bordes técnicos, versión diurna */
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-border: #93c5fd;
-  /* Azul técnico claro */
-  --color-focus: #f59e0b;
-  --color-btn-text: #ffffff;
-
-  /* Cuadrícula suave diurna */
-  --color-grid-line: rgba(147, 197, 253, 0.4);
-
-  /* Sombra tradicional */
-  --color-shadow: rgba(15, 23, 42, 0.08);
-
-  /* Estados SCADA */
-  --color-status-ok: #15803d;
-  --color-status-warning: #b45309;
-  --color-status-error: #b91c1c;
+  --color-bg-base: var(--light-color-bg-base);
+  --color-bg-surface: var(--light-color-bg-surface);
+  --color-text-main: var(--light-color-text-main);
+  --color-text-muted: var(--light-color-text-muted);
+  --color-text-title: var(--light-color-text-title);
+  --color-accent: var(--light-color-accent);
+  --color-accent-hover: var(--light-color-accent-hover);
+  --color-border: var(--light-color-border);
+  --color-focus: var(--light-color-focus);
+  --color-btn-text: var(--light-color-btn-text);
+  --color-grid-line: var(--light-color-grid-line);
+  --color-shadow: var(--light-color-shadow);
+  --color-status-ok: var(--light-color-status-ok);
+  --color-status-warning: var(--light-color-status-warning);
+  --color-status-error: var(--light-color-status-error);
 }
 
 /* ============================================== */
