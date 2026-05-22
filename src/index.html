@@ -28,7 +28,7 @@
         <div id="passenger-app" class="passenger-app">
             <!-- El landmark <header> define la cabecera de esta vista, agrupando elementos introductorios -->
             <header class="app-header flex-center">
-                <h1>Terminal Nova</h1>
+                <h2>Terminal Nova</h2>
             </header>
 
             <!-- El landmark <main> envuelve el contenido principal, crítico para la navegación por teclado y lectores de pantalla -->
@@ -36,7 +36,7 @@
                 <!-- Se utiliza <section> para agrupar temáticamente la funcionalidad de búsqueda -->
                 <section class="pnr-search-section">
                     <!-- Formulario semántico para recopilar la información del usuario -->
-                    <form id="pnr-form" class="pnr-form">
+                    <form id="pnr-form" class="pnr-form" role="search">
                         <!-- <fieldset> y <legend> agrupan lógicamente los controles del formulario para mayor accesibilidad -->
                         <fieldset class="form-fieldset">
                             <legend class="form-legend">Find Your Baggage</legend>
@@ -85,7 +85,7 @@
 
             <div class="scada-layout">
                 <!-- <aside> semántico para contenido tangencial, en este caso los filtros y navegación lateral -->
-                <aside class="scada-sidebar">
+                <aside class="scada-sidebar" role="region" aria-label="SCADA Navigation Sidebar">
                     <nav aria-label="SCADA Navigation">
                         <ul id="scada-filters" class="filter-list flex-column"></ul>
                     </nav>
@@ -99,7 +99,7 @@
                 </main>
 
                 <!-- Segundo <aside> para información complementaria (alertas del sistema) -->
-                <aside class="scada-alerts flex-column">
+                <aside class="scada-alerts flex-column" role="status" aria-label="System Alerts">
                     <h2>System Alerts</h2>
                     <div id="scada-alerts-container" aria-live="polite" class="live-region"></div>
                 </aside>
