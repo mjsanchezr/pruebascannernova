@@ -19,7 +19,7 @@
 *,
 *::before,
 *::after {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 /* 
@@ -29,12 +29,13 @@
  */
 html,
 body {
-    margin: 0;
-    padding: 0;
-    width: 100%;
-    overflow-x: hidden;
-    font-family: var(--font-primary);
-    background-color: var(--color-bg-base); /* Herencia de fallback */
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  overflow-x: hidden;
+  font-family: var(--font-primary);
+  background-color: var(--color-bg-base);
+  /* Herencia de fallback */
 }
 
 /* ============================================== */
@@ -52,61 +53,73 @@ body {
  * garantizando un ratio de contraste mínimo de > 4.5:1 entre fondo y texto.
  */
 :root {
-    /* 
+  /* 
      * TEORÍA WEB: Funciones Modernas - clamp()
      * La función clamp(MIN, VALOR_IDEAL, MAX) es una técnica avanzada de Tipografía Fluida.
      * Interpola el tamaño de fuente linealmente según el ancho del viewport (vw). 
      * Esto elimina la necesidad de escribir docenas de Media Queries discretos para cada tamaño de pantalla,
      * garantizando que el texto siempre sea legible, desde un móvil (0.95rem) hasta un monitor 4K (1.05rem).
      */
-    --font-primary: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --font-size-base: clamp(0.95rem, 0.9rem + 0.5vw, 1.05rem);
-    --font-size-lg: clamp(1.15rem, 1.1rem + 0.5vw, 1.35rem);
-    --font-size-sm: clamp(0.8rem, 0.75rem + 0.2vw, 0.85rem);
-    
-    /* Sistema de espaciados relativos. Basado en múltiplos lógicos para mantener Ritmo Vertical (Vertical Rhythm) */
-    --spacing-xs: 0.25rem;
-    --spacing-sm: 0.5rem;
-    --spacing-md: 1rem;
-    --spacing-lg: 1.5rem;
-    --spacing-xl: 2rem;
+  --font-primary: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-size-base: clamp(0.95rem, 0.9rem + 0.5vw, 1.05rem);
+  --font-size-lg: clamp(1.15rem, 1.1rem + 0.5vw, 1.35rem);
+  --font-size-sm: clamp(0.8rem, 0.75rem + 0.2vw, 0.85rem);
 
-    /* Sistema de Elevación (Radios de Borde) */
-    --border-radius-sm: 4px;
-    --border-radius-md: 8px;
-    --border-radius-lg: 12px;
+  /* Sistema de espaciados relativos. Basado en múltiplos lógicos para mantener Ritmo Vertical (Vertical Rhythm) */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
 
-    /* ==================================== */
-    /* TEMA OSCURO - NAVY/BLUEPRINT (DEFAULT)*/
-    /* ==================================== */
-    /* Blueprint Técnico: Tonos marinos profundos */
-    --color-bg-base: #0a0f1d;      
-    --color-bg-surface: #111827;   
-    
-    /* Textos nítidos tipo instrumental de aviación. Cumplen ratio > 4.5:1 WCAG respecto a bg-surface */
-    --color-text-main: #f3f4f6;    
-    --color-text-muted: #9ca3af;   
-    --color-text-title: #38bdf8;   /* Cian técnico para destacar H2 */
-    
-    /* Acentos y bordes aeronáuticos */
-    --color-accent: #2563eb;       
-    --color-accent-hover: #3b82f6; 
-    --color-border: #1e3a8a;       /* Borde azul definido */
-    --color-focus: #38bdf8;        
-    --color-btn-text: #ffffff;
-    
-    /* Cuadrícula de plano técnico */
-    --color-grid-line: rgba(30, 58, 138, 0.3);
-    
-    /* Resplandor / Sombras azules */
-    --color-shadow: rgba(29, 78, 216, 0.2);
-    --shadow-sm: 0 2px 4px var(--color-shadow);
-    --shadow-md: 0 0 15px var(--color-shadow); /* Glow effect en SCADA para sensación de pantalla de radar */
-    
-    /* Estados de SCADA (> 4.5:1 WCAG para legibilidad crítica) */
-    --color-status-ok: #10b981;      
-    --color-status-warning: #f59e0b; 
-    --color-status-error: #ef4444;   
+  /* Sistema de Elevación (Radios de Borde) */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+
+  /* Requisito 4: Sistema de dimensiones SCADA (MT-02.06) 
+   * Centralizar el diseño en el :root usando variables dedicadas evita el hardcoding,
+   * permite modificar toda la escala visual del SCADA desde un solo punto 
+   * y mejora significativamente la mantenibilidad del código.
+   */
+  --scada-gap: 1.5rem;
+  --scada-padding: 1.5rem;
+  --scada-radius: 12px;
+
+  /* ==================================== */
+  /* TEMA OSCURO - NAVY/BLUEPRINT (DEFAULT)*/
+  /* ==================================== */
+  /* Blueprint Técnico: Tonos marinos profundos */
+  --color-bg-base: #0a0f1d;
+  --color-bg-surface: #111827;
+
+  /* Textos nítidos tipo instrumental de aviación. Cumplen ratio > 4.5:1 WCAG respecto a bg-surface */
+  --color-text-main: #f3f4f6;
+  --color-text-muted: #9ca3af;
+  --color-text-title: #38bdf8;
+  /* Cian técnico para destacar H2 */
+
+  /* Acentos y bordes aeronáuticos */
+  --color-accent: #2563eb;
+  --color-accent-hover: #3b82f6;
+  --color-border: #1e3a8a;
+  /* Borde azul definido */
+  --color-focus: #38bdf8;
+  --color-btn-text: #ffffff;
+
+  /* Cuadrícula de plano técnico */
+  --color-grid-line: rgba(30, 58, 138, 0.3);
+
+  /* Resplandor / Sombras azules */
+  --color-shadow: rgba(29, 78, 216, 0.2);
+  --shadow-sm: 0 2px 4px var(--color-shadow);
+  --shadow-md: 0 0 15px var(--color-shadow);
+  /* Glow effect en SCADA para sensación de pantalla de radar */
+
+  /* Estados de SCADA (> 4.5:1 WCAG para legibilidad crítica) */
+  --color-status-ok: #10b981;
+  --color-status-warning: #f59e0b;
+  --color-status-error: #ef4444;
 }
 
 /* ============================================== */
@@ -118,14 +131,14 @@ body {
  * la accesibilidad a lectores de pantalla y navegación por teclado.
  */
 .theme-toggle-input {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    border: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
 }
 
 /* ==================================== */
@@ -143,46 +156,48 @@ body {
  * Como el resto de la interfaz hereda los colores de estas variables, el navegador repinta la pantalla entera 
  * instantáneamente al "Modo Claro" (Día), prescindiendo por completo de la manipulación del DOM mediante JavaScript.
  */
-#theme-toggle:checked ~ .app-wrapper {
-    /* Fondos grises claros / blancos */
-    --color-bg-base: #f0f4f8;      
-    --color-bg-surface: #ffffff;   
-    
-    /* Textos para alto contraste en día (> 4.5:1 WCAG contra el fondo blanco) */
-    --color-text-main: #0f172a;    
-    --color-text-muted: #475569;   
-    --color-text-title: #1e3a8a;   /* Título oscuro en modo claro */
-    
-    /* Acentos y bordes técnicos, versión diurna */
-    --color-accent: #2563eb;       
-    --color-accent-hover: #1d4ed8; 
-    --color-border: #93c5fd;       /* Azul técnico claro */
-    --color-focus: #f59e0b;        
-    --color-btn-text: #ffffff;
-    
-    /* Cuadrícula suave diurna */
-    --color-grid-line: rgba(147, 197, 253, 0.4);
-    
-    /* Sombra tradicional */
-    --color-shadow: rgba(15, 23, 42, 0.08); 
-    
-    /* Estados SCADA */
-    --color-status-ok: #15803d;      
-    --color-status-warning: #b45309; 
-    --color-status-error: #b91c1c;   
+#theme-toggle:checked~.app-wrapper {
+  /* Fondos grises claros / blancos */
+  --color-bg-base: #f0f4f8;
+  --color-bg-surface: #ffffff;
+
+  /* Textos para alto contraste en día (> 4.5:1 WCAG contra el fondo blanco) */
+  --color-text-main: #0f172a;
+  --color-text-muted: #475569;
+  --color-text-title: #1e3a8a;
+  /* Título oscuro en modo claro */
+
+  /* Acentos y bordes técnicos, versión diurna */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-border: #93c5fd;
+  /* Azul técnico claro */
+  --color-focus: #f59e0b;
+  --color-btn-text: #ffffff;
+
+  /* Cuadrícula suave diurna */
+  --color-grid-line: rgba(147, 197, 253, 0.4);
+
+  /* Sombra tradicional */
+  --color-shadow: rgba(15, 23, 42, 0.08);
+
+  /* Estados SCADA */
+  --color-status-ok: #15803d;
+  --color-status-warning: #b45309;
+  --color-status-error: #b91c1c;
 }
 
 /* ============================================== */
 /* GLOBAL LAYOUT & UX TRANSITIONS                 */
 /* ============================================== */
 .app-wrapper {
-    background-color: var(--color-bg-base);
-    color: var(--color-text-main);
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    
-    /* 
+  background-color: var(--color-bg-base);
+  color: var(--color-text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  /* 
      * TEORÍA WEB: Funciones Modernas - linear-gradient
      * ¿Cómo dibujamos una cuadrícula sin imágenes externas?
      * Utilizar un JPEG o PNG para patrones repetitivos penaliza el rendimiento (peticiones HTTP extra).
@@ -191,49 +206,49 @@ body {
      * Al combinarlas con background-size (30px 30px), generamos matemáticamente un patrón de papel milimetrado 
      * tipo "Blueprint / Radar" altamente eficiente a nivel de memoria de GPU.
      */
-    background-image: 
-        linear-gradient(var(--color-grid-line) 1px, transparent 1px),
-        linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
-    background-size: 30px 30px;
-    
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    font-size: var(--font-size-base);
+  background-image:
+    linear-gradient(var(--color-grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
+  background-size: 30px 30px;
+
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  font-size: var(--font-size-base);
 }
 
 .global-controls {
-    padding: var(--spacing-sm) var(--spacing-md);
-    background-color: var(--color-bg-surface);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-    z-index: 10;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background-color: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  z-index: 10;
 }
 
 .theme-toggle-label {
-    cursor: pointer;
-    background-color: var(--color-bg-base);
-    color: var(--color-text-main);
-    padding: var(--spacing-sm) var(--spacing-md);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-sm);
-    font-weight: 600;
-    font-size: var(--font-size-sm);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    
-    /* 
+  cursor: pointer;
+  background-color: var(--color-bg-base);
+  color: var(--color-text-main);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-sm);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  /* 
      * TEORÍA WEB: Accesibilidad (Touch Targets)
      * Según las directrices WCAG y las Apple Human Interface Guidelines, cualquier elemento interactivo 
      * tocable con el dedo debe tener un área mínima de 44x44 píxeles reales. Esto previene clics erróneos en pantallas táctiles.
      */
-    min-height: 44px;
-    min-width: 44px;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  min-height: 44px;
+  min-width: 44px;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .theme-toggle-label:hover {
-    background-color: var(--color-border);
+  background-color: var(--color-border);
 }
 
 /* ============================================== */
@@ -241,19 +256,22 @@ body {
 /* ============================================== */
 /* Aplicado desde app-wrapper para que reaccione al cambio de variables en ambos temas */
 .app-wrapper *::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+  width: 6px;
+  height: 6px;
 }
+
 .app-wrapper *::-webkit-scrollbar-track {
-    background: var(--color-bg-base);
-    border-radius: var(--border-radius-sm);
+  background: var(--color-bg-base);
+  border-radius: var(--border-radius-sm);
 }
+
 .app-wrapper *::-webkit-scrollbar-thumb {
-    background: var(--color-border);
-    border-radius: var(--border-radius-sm);
+  background: var(--color-border);
+  border-radius: var(--border-radius-sm);
 }
+
 .app-wrapper *::-webkit-scrollbar-thumb:hover {
-    background: var(--color-accent);
+  background: var(--color-accent);
 }
 
 /* ============================================== */
@@ -267,8 +285,8 @@ body {
  * que el usuario está interactuando mediante teclado (Tab), manteniendo la estética intacta para usuarios de ratón.
  */
 :focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* 
@@ -278,178 +296,178 @@ body {
  * elementos de tamaño variable de forma impecable. Por eso se usa en los micro-layouts internos (botones, barras, toolbars).
  */
 .flex-center {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .flex-between {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .flex-end {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
 }
 
 .flex-column {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 /* ============================================== */
 /* COMPONENTS                                     */
 /* ============================================== */
 .primary-btn {
-    background-color: var(--color-accent);
-    color: var(--color-btn-text);
-    border: 1px solid var(--color-accent-hover);
-    border-radius: var(--border-radius-md);
-    padding: var(--spacing-md);
-    font-size: var(--font-size-base);
-    font-weight: 600;
-    cursor: pointer;
-    
-    /* Accesibilidad: Área táctil mínima (Touch Target Rule 44x44px) */
-    min-height: 44px;
-    min-width: 44px;
-    box-shadow: var(--shadow-sm);
-    transition: background-color 0.3s ease, color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
+  background-color: var(--color-accent);
+  color: var(--color-btn-text);
+  border: 1px solid var(--color-accent-hover);
+  border-radius: var(--border-radius-md);
+  padding: var(--spacing-md);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  cursor: pointer;
+
+  /* Accesibilidad: Área táctil mínima (Touch Target Rule 44x44px) */
+  min-height: 44px;
+  min-width: 44px;
+  box-shadow: var(--shadow-sm);
+  transition: background-color 0.3s ease, color 0.3s ease, transform 0.1s ease, box-shadow 0.3s ease;
 }
 
 .primary-btn:hover {
-    background-color: var(--color-accent-hover);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-1px);
+  background-color: var(--color-accent-hover);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
 }
 
 .pnr-form {
-    background-color: var(--color-bg-surface);
-    padding: var(--spacing-xl);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-lg);
-    box-shadow: var(--shadow-md);
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: var(--color-bg-surface);
+  padding: var(--spacing-xl);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-lg);
+  box-shadow: var(--shadow-md);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .form-fieldset {
-    border: none;
-    padding: 0;
-    margin: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
 }
 
 .form-legend {
-    font-size: var(--font-size-lg);
-    font-weight: 700;
-    color: var(--color-text-title);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: var(--spacing-lg);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-title);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: var(--spacing-lg);
 }
 
 .form-group {
-    margin-bottom: var(--spacing-lg);
+  margin-bottom: var(--spacing-lg);
 }
 
 .form-group label {
-    margin-bottom: var(--spacing-sm);
-    font-weight: 600;
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
+  margin-bottom: var(--spacing-sm);
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
 }
 
 .pnr-input {
-    padding: var(--spacing-sm) var(--spacing-md);
-    font-size: var(--font-size-base);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md);
-    background-color: var(--color-bg-base);
-    color: var(--color-text-main);
-    
-    /* Accesibilidad: Altura mínima para asegurar que el input táctil cumpla W3C */
-    min-height: 44px;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-base);
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius-md);
+  background-color: var(--color-bg-base);
+  color: var(--color-text-main);
+
+  /* Accesibilidad: Altura mínima para asegurar que el input táctil cumpla W3C */
+  min-height: 44px;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .pnr-input:focus {
-    outline: none;
-    border-color: var(--color-accent);
+  outline: none;
+  border-color: var(--color-accent);
 }
 
 /* ============================================== */
 /* PASSENGER APP (Mobile View)                    */
 /* ============================================== */
 .passenger-app {
-    display: flex;
-    flex-direction: column;
+  display: flex;
+  flex-direction: column;
 }
 
 .app-header {
-    background-color: var(--color-bg-surface);
-    padding: var(--spacing-lg) var(--spacing-md);
-    border-bottom: 1px solid var(--color-border);
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: var(--color-bg-surface);
+  padding: var(--spacing-lg) var(--spacing-md);
+  border-bottom: 1px solid var(--color-border);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .app-header h1 {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: 800;
-    color: var(--color-text-title);
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 800;
+  color: var(--color-text-title);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
 }
 
 .app-main {
-    padding: var(--spacing-xl) var(--spacing-md);
+  padding: var(--spacing-xl) var(--spacing-md);
 }
 
 .pnr-search-section {
-    margin-bottom: var(--spacing-xl);
+  margin-bottom: var(--spacing-xl);
 }
 
 .app-footer {
-    padding: var(--spacing-lg) var(--spacing-md);
-    border-top: 1px solid var(--color-border);
-    background-color: var(--color-bg-surface);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    margin-top: auto;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  padding: var(--spacing-lg) var(--spacing-md);
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-bg-surface);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-top: auto;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* ============================================== */
 /* SCADA CONSOLE (Desktop View)                   */
 /* ============================================== */
 .scada-console {
-    display: none;
-    flex-direction: column;
+  display: none;
+  flex-direction: column;
 }
 
 .scada-header {
-    background-color: var(--color-bg-surface);
-    padding: var(--spacing-md) var(--spacing-xl);
-    border-bottom: 1px solid var(--color-border);
-    box-shadow: var(--shadow-sm);
-    z-index: 5;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: var(--color-bg-surface);
+  padding: var(--spacing-md) var(--spacing-xl);
+  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  z-index: 5;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .scada-header h1 {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: 700;
-    color: var(--color-text-title);
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  color: var(--color-text-title);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
 }
 
 .status-icon {
-    width: 24px;
-    height: 24px;
+  width: 24px;
+  height: 24px;
 }
 
 /* 
@@ -461,60 +479,66 @@ body {
  * y que no colapsa inesperadamente ante cambios de contenido, logrando esa estética estática de consola de mando.
  */
 .scada-layout {
-    flex: 1;
-    display: grid;
-    grid-template-columns: 260px 1fr 300px;
-    grid-template-areas: "sidebar main alerts";
-    gap: var(--spacing-lg);
-    padding: var(--spacing-lg);
+  flex: 1;
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  grid-template-areas: "sidebar main alerts";
+  gap: var(--scada-gap);
+  padding: var(--scada-padding);
 }
 
 /* Tarjetas Técnicas del SCADA */
 .scada-sidebar,
 .scada-main,
 .scada-alerts {
-    background-color: var(--color-bg-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--border-radius-md); /* Reducido a md para aspecto más rígido/técnico */
-    box-shadow: var(--shadow-md); /* Glow resplandeciente en dark mode */
-    padding: var(--spacing-xl);
-    overflow-y: auto;
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  background-color: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-md);
+  /* Glow resplandeciente en dark mode */
+  overflow-y: auto;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 .scada-sidebar {
-    grid-area: sidebar;
+  grid-area: sidebar;
+  border-radius: var(--scada-radius);
+  padding: var(--scada-padding);
 }
 
 .scada-main {
-    grid-area: main;
+  grid-area: main;
+  border-radius: var(--scada-radius);
+  padding: var(--scada-padding);
 }
 
 .scada-alerts {
-    grid-area: alerts;
+  grid-area: alerts;
+  border-radius: var(--scada-radius);
+  padding: var(--scada-padding);
 }
 
 /* Títulos Técnicos de los paneles */
 .scada-main h2,
 .scada-alerts h2 {
-    color: var(--color-text-title);
-    font-size: var(--font-size-sm); /* Más pequeño como display técnico */
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    border-bottom: 1px solid var(--color-border);
-    padding-bottom: var(--spacing-sm);
-    margin-top: 0;
-    margin-bottom: var(--spacing-lg);
-    font-weight: 700;
+  color: var(--color-text-title);
+  font-size: var(--font-size-sm);
+  /* Más pequeño como display técnico */
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--spacing-sm);
+  margin-top: 0;
+  margin-bottom: var(--spacing-lg);
+  font-weight: 700;
 }
 
 .scada-footer {
-    padding: var(--spacing-md);
-    background-color: var(--color-bg-surface);
-    border-top: 1px solid var(--color-border);
-    color: var(--color-text-muted);
-    font-size: var(--font-size-sm);
-    transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  padding: var(--spacing-md);
+  background-color: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 /* ============================================== */
@@ -530,31 +554,77 @@ body {
  * nunca coexistan ni se filtren elementos en el entorno equivocado.
  */
 @media (max-width: 899px) {
-    .scada-console {
-        display: none !important;
-    }
+  .scada-console {
+    display: none !important;
+  }
 
-    .passenger-app {
-        display: flex;
-        flex: 1;
-    }
+  .passenger-app {
+    display: flex;
+    flex: 1;
+  }
 }
 
 @media (min-width: 900px) {
-    .passenger-app {
-        display: none !important;
-    }
+  .passenger-app {
+    display: none !important;
+  }
 
-    .scada-console {
-        display: flex;
-        flex: 1;
-    }
+  .scada-console {
+    display: flex;
+    flex: 1;
+  }
+}
+
+/* Requisito 1: Punto de quiebre interno del SCADA. 
+ * Para pantallas de portátil estándar, reestructuramos el layout de 3 a 2 columnas.
+ * Redefinimos grid-template-columns a "260px 1fr" para mantener el sidebar rígido 
+ * y que el contenido principal ocupe el resto del espacio disponible. 
+ * Mediante grid-template-areas, ubicamos la sección secundaria en la fila inferior 
+ * bajo el área principal ("sidebar main" / "sidebar alerts"), garantizando legibilidad 
+ * sin modificar la jerarquía semántica del HTML ni los estilos globales.
+ */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .scada-layout {
+    grid-template-columns: 260px 1fr;
+    grid-template-areas:
+      "sidebar main"
+      "sidebar alerts";
+  }
 }
 
 @media (min-width: 1280px) {
-    .scada-layout {
-        grid-template-columns: 320px 1fr 350px;
-        gap: var(--spacing-xl);
-        padding: var(--spacing-xl);
-    }
+  .scada-layout {
+    grid-template-columns: 320px 1fr 350px;
+    gap: var(--scada-gap);
+    padding: var(--scada-padding);
+  }
+}
+
+/* Requisito 2: Indicador de urgencia animado en maletas Rush (Prevención de Reflow MT-02.10).
+ * Al crear esta animación continua para el estado de urgencia, utilizamos EXCLUSIVAMENTE 
+ * propiedades como 'transform' (para un latido sutil) y 'box-shadow' (para el resplandor cromático). 
+ * Alterar propiedades geométricas (width, height, margin) forzaría un 'Reflow' en cada frame, 
+ * lo cual bloquearía el hilo principal. 'transform' y las sombras son gestionadas de forma 
+ * independiente por el compositor (GPU), lo que garantiza un rendimiento impecable de 60 FPS 
+ * y mantiene intacta la arquitectura visual del SCADA.
+ */
+@keyframes rush-pulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 5px 0 var(--color-status-warning);
+  }
+
+  50% {
+    transform: scale(1.03);
+    box-shadow: 0 0 15px 4px var(--color-status-warning);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 5px 0 var(--color-status-warning);
+  }
+}
+
+.bag-rush {
+  animation: rush-pulse 1.5s ease-in-out infinite;
 }

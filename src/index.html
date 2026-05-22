@@ -42,10 +42,11 @@
                             <legend class="form-legend">Find Your Baggage</legend>
                             <div class="form-group flex-column">
                                 <!-- El atributo 'for' enlaza la etiqueta con el input correspondiente -->
-                                <label for="pnr-input">Enter PNR Code</label>
-                                <!-- inputmode="search" optimiza el teclado virtual en móviles; maxlength="6" previene entrada errónea -->
-                                <input type="text" id="pnr-input" name="pnr" maxlength="6" inputmode="search"
-                                    placeholder="E.g. A1B2C3" required="required" class="pnr-input" />
+                                <label for="pnr-input">Código de reserva (PNR)</label>
+                                <!-- Requisito 5: Validación nativa y accesibilidad móvil (MA-01) -->
+                                <input id="pnr-input" name="pnr" type="text" inputmode="text" autocomplete="off"
+                                    maxlength="6" minlength="6" pattern="[A-Z0-9]{6}" placeholder="E.g. A1B2C3" required
+                                    class="pnr-input" />
                             </div>
                             <!-- Botón de envío semántico -->
                             <button type="submit" class="primary-btn flex-center">Search</button>
@@ -105,7 +106,16 @@
             </div>
 
             <footer class="scada-footer flex-center">
-                <p>Authorized Personnel Only - &copy; 2026 Terminal Nova</p>
+                <!-- Requisito 3: Footer semántico con marca temporal procesable.
+                     El estándar W3C establece el uso de la etiqueta <time> combinada con el atributo 
+                     'datetime' (en formato ISO 8601) para exponer metadatos temporales exactos. En un 
+                     sistema SCADA de aviación, esto es crucial: permite que máquinas, parsers de 
+                     auditoría y scripts de registro extraigan la fecha inyectada de forma algorítmica y 
+                     sin ambigüedad regional, garantizando a la vez que el operador humano lea una 
+                     cadena amigable en pantalla.
+                -->
+                <p>Authorized Personnel Only &copy; 2026 | Actualización: <time datetime="2026-05-14">14 de mayo de
+                        2026</time> - Nodo: node-7</p>
             </footer>
         </div>
     </div>
