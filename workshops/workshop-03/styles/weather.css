@@ -1,0 +1,431 @@
+/* ==========================================================================
+   weather.css — Torre Meteorológica | Terminal Nova MT-07
+   Estilo: SCADA Blueprint — Plano, oscuro, técnico, minimalista.
+   REGLA ABSOLUTA: cero colores hardcoded fuera de :root.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. VARIABLES GLOBALES — Todos los colores y valores viven aquí
+   -------------------------------------------------------------------------- */
+:root {
+    /* Fondos */
+    --color-fondo-body:    #0b0f1a;
+    --color-fondo-panel:   #111827;
+    --color-fondo-tabla-par: #161d2e;
+
+    /* Texto */
+    --color-texto-base:    #94a3b8;
+    --color-texto-titulo:  #e2e8f0;
+    --color-texto-valor:   #f1f5f9;
+    --color-texto-etiqueta: #64748b;
+
+    /* Bordes */
+    --color-borde:         #1e293b;
+    --color-borde-activo:  #334155;
+
+    /* Acento */
+    --color-acento:        #3b82f6;
+    --color-acento-tenue:  #1e3a5f;
+
+    /* Semánticos */
+    --color-exito:         #22c55e;
+    --color-exito-fondo:   #052e16;
+    --color-exito-borde:   #166534;
+
+    --color-peligro:       #ef4444;
+    --color-peligro-fondo: #1c0a0a;
+    --color-peligro-borde: #7f1d1d;
+
+    --color-advertencia:   #f59e0b;
+
+    /* Estado del punto indicador */
+    --color-punto-inactivo: #334155;
+
+    /* Tipografía */
+    --fuente-base:  'Courier New', Courier, monospace;
+    --fuente-ui:    system-ui, -apple-system, sans-serif;
+
+    /* Espaciado base */
+    --espacio-sm:   0.5rem;
+    --espacio-md:   1rem;
+    --espacio-lg:   1.5rem;
+    --espacio-xl:   2rem;
+
+    /* Radio de borde */
+    --radio:        4px;
+}
+
+/* --------------------------------------------------------------------------
+   2. RESET MÍNIMO
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 15px;
+}
+
+body {
+    font-family: var(--fuente-base);
+    background-color: var(--color-fondo-body);
+    color: var(--color-texto-base);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --------------------------------------------------------------------------
+   3. HEADER (S4)
+   -------------------------------------------------------------------------- */
+#tower-header {
+    border-bottom: 1px solid var(--color-borde-activo);
+    padding: var(--espacio-md) var(--espacio-xl);
+    background-color: var(--color-fondo-panel);
+}
+
+#section-header h1 {
+    font-size: 1.4rem;
+    color: var(--color-texto-titulo);
+    letter-spacing: 0.05em;
+}
+
+#section-header p,
+#section-header .load-info {
+    font-size: 0.8rem;
+    color: var(--color-texto-etiqueta);
+    margin-top: var(--espacio-sm);
+}
+
+#section-header time {
+    color: var(--color-acento);
+}
+
+/* Indicador de estado */
+.status-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: var(--color-punto-inactivo);
+    margin-top: var(--espacio-sm);
+    vertical-align: middle;
+    transition: background-color 0.3s ease;
+}
+
+.status-dot.activo {
+    background-color: var(--color-exito);
+}
+
+.status-dot.error {
+    background-color: var(--color-peligro);
+}
+
+/* --------------------------------------------------------------------------
+   4. MAIN — Cuadrícula de paneles
+   -------------------------------------------------------------------------- */
+#main-content {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto;
+    grid-template-areas:
+        "s1 s2"
+        "s3 s3";
+    gap: var(--espacio-lg);
+    padding: var(--espacio-xl);
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+#section-weather  { grid-area: s1; }
+#section-flights  { grid-area: s2; }
+#section-log      { grid-area: s3; }
+
+/* --------------------------------------------------------------------------
+   5. PANELES — Estilo común para las 3 secciones del main
+   -------------------------------------------------------------------------- */
+#main-content section {
+    background-color: var(--color-fondo-panel);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: var(--espacio-lg);
+}
+
+#main-content section h2 {
+    font-size: 0.95rem;
+    color: var(--color-texto-titulo);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--color-borde);
+    padding-bottom: var(--espacio-sm);
+    margin-bottom: var(--espacio-md);
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-sm);
+}
+
+/* Badges de sección */
+.badge-s1,
+.badge-s2,
+.badge-s3 {
+    font-size: 0.65rem;
+    padding: 2px 6px;
+    border-radius: var(--radio);
+    margin-left: auto;
+    font-weight: bold;
+}
+
+.badge-s1 { background-color: var(--color-acento-tenue); color: var(--color-acento); }
+.badge-s2 { background-color: var(--color-peligro-fondo); color: var(--color-peligro); }
+.badge-s3 { background-color: var(--color-exito-fondo); color: var(--color-exito); }
+
+/* --------------------------------------------------------------------------
+   6. ESTADOS DE UI — cargando / error / datos
+   -------------------------------------------------------------------------- */
+[hidden] {
+    display: none !important;
+}
+
+/* Estado: cargando */
+.estado-cargando {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-md);
+    color: var(--color-texto-etiqueta);
+    font-size: 0.85rem;
+    padding: var(--espacio-md) 0;
+}
+
+/* Estado: error */
+.estado-error {
+    padding: var(--espacio-md);
+    border: 1px solid var(--color-peligro-borde);
+    border-radius: var(--radio);
+    background-color: var(--color-peligro-fondo);
+    color: var(--color-peligro);
+    font-size: 0.85rem;
+    word-break: break-all;
+}
+
+/* Estado: datos (visible) */
+.estado-datos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-md);
+}
+
+/* --------------------------------------------------------------------------
+   7. SPINNER (única animación)
+   -------------------------------------------------------------------------- */
+.spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-borde-activo);
+    border-top-color: var(--color-acento);
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+    flex-shrink: 0;
+}
+
+@keyframes girar {
+    to { transform: rotate(360deg); }
+}
+
+/* --------------------------------------------------------------------------
+   8. S1 — TABLA DE CLIMA
+   -------------------------------------------------------------------------- */
+.tabla-clima {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.tabla-clima caption {
+    text-align: left;
+    font-size: 0.75rem;
+    color: var(--color-texto-etiqueta);
+    margin-bottom: var(--espacio-sm);
+    caption-side: top;
+}
+
+.tabla-clima th,
+.tabla-clima td {
+    padding: 6px var(--espacio-sm);
+    border-bottom: 1px solid var(--color-borde);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.tabla-clima tr:nth-child(even) {
+    background-color: var(--color-fondo-tabla-par);
+}
+
+.tabla-clima th {
+    color: var(--color-texto-etiqueta);
+    font-weight: normal;
+    width: 55%;
+}
+
+.tabla-clima td {
+    color: var(--color-texto-valor);
+    font-weight: bold;
+}
+
+/* Fila de viento en condición crítica */
+#fila-viento.critico td {
+    color: var(--color-peligro);
+}
+
+/* Alerta severa */
+.alerta-severa {
+    border: 1px solid var(--color-peligro-borde);
+    background-color: var(--color-peligro-fondo);
+    border-radius: var(--radio);
+    padding: var(--espacio-sm) var(--espacio-md);
+    color: var(--color-peligro);
+    font-size: 0.85rem;
+    font-weight: bold;
+}
+
+/* Panel S1 en alerta */
+#section-weather.panel-alerta {
+    border-color: var(--color-peligro-borde);
+}
+
+/* Timestamp de actualización */
+.timestamp-actualizacion {
+    font-size: 0.75rem;
+    color: var(--color-texto-etiqueta);
+    border-top: 1px solid var(--color-borde);
+    padding-top: var(--espacio-sm);
+}
+
+.timestamp-actualizacion time {
+    color: var(--color-acento);
+}
+
+/* --------------------------------------------------------------------------
+   9. S2 — VUELOS EN RIESGO
+   -------------------------------------------------------------------------- */
+#flights-resumen {
+    font-size: 0.8rem;
+    color: var(--color-texto-etiqueta);
+    margin-bottom: var(--espacio-sm);
+}
+
+#flights-lista {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espacio-sm);
+}
+
+.vuelo-riesgo {
+    border: 1px solid var(--color-peligro-borde);
+    background-color: var(--color-peligro-fondo);
+    border-radius: var(--radio);
+    padding: var(--espacio-sm) var(--espacio-md);
+    font-size: 0.85rem;
+}
+
+.vuelo-riesgo strong {
+    color: var(--color-peligro);
+    display: block;
+}
+
+.vuelo-riesgo span {
+    color: var(--color-texto-etiqueta);
+    font-size: 0.78rem;
+}
+
+#flights-seguro {
+    color: var(--color-exito);
+    font-size: 0.85rem;
+    padding: var(--espacio-sm) var(--espacio-md);
+    border: 1px solid var(--color-exito-borde);
+    background-color: var(--color-exito-fondo);
+    border-radius: var(--radio);
+}
+
+/* --------------------------------------------------------------------------
+   10. S3 — LOG DE ACTUALIZACIONES
+   -------------------------------------------------------------------------- */
+#update-log {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.log-entrada {
+    display: flex;
+    align-items: baseline;
+    gap: var(--espacio-sm);
+    font-size: 0.8rem;
+    padding: 4px var(--espacio-sm);
+    border-radius: var(--radio);
+    border-left: 3px solid transparent;
+}
+
+.log-exito {
+    border-left-color: var(--color-exito);
+    background-color: var(--color-exito-fondo);
+}
+
+.log-error {
+    border-left-color: var(--color-peligro);
+    background-color: var(--color-peligro-fondo);
+}
+
+.log-entrada time {
+    color: var(--color-texto-etiqueta);
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    min-width: 5rem;
+}
+
+.log-exito .log-msg  { color: var(--color-texto-base); }
+.log-error .log-msg  { color: var(--color-peligro); }
+
+/* --------------------------------------------------------------------------
+   11. FOOTER
+   -------------------------------------------------------------------------- */
+#app-footer {
+    border-top: 1px solid var(--color-borde);
+    padding: var(--espacio-md) var(--espacio-xl);
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--color-texto-etiqueta);
+}
+
+/* --------------------------------------------------------------------------
+   12. RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+    #main-content {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "s1"
+            "s2"
+            "s3";
+        padding: var(--espacio-md);
+    }
+}
+
+/* --------------------------------------------------------------------------
+   13. ACCESIBILIDAD — Reducir movimiento
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    .spinner {
+        animation: none;
+        border-top-color: var(--color-acento);
+    }
+}

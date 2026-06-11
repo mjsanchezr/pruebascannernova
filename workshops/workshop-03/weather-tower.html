@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Torre Meteorológica CCS — Terminal Nova MT-07. Monitoreo en tiempo real de condiciones climáticas y vuelos en riesgo."
+    />
+    <title>Torre Meteorológica — Terminal Nova | CCS</title>
+    <link rel="stylesheet" href="styles/weather.css" />
+    <script src="scripts/weather.js" defer></script>
+  </head>
+  <body>
+
+    <!-- ======================================================
+         HEADER — S4: Cabecera de la Torre
+         ====================================================== -->
+    <header id="tower-header">
+      <section id="section-header" aria-label="Cabecera de la torre">
+        <h1>Torre Meteorológica</h1>
+        <p id="airport-name">Aeropuerto Internacional Simón Bolívar — CCS</p>
+        <p class="load-info">
+          Sistema activo desde:
+          <time id="page-load-time" datetime="">—</time>
+        </p>
+        <span id="status-dot" class="status-dot" aria-label="Estado del sistema"></span>
+      </section>
+    </header>
+
+    <!-- ======================================================
+         MAIN — Cuadrícula de paneles S1, S2, S3
+         ====================================================== -->
+    <main id="main-content">
+
+      <!-- S1: Clima Actual -->
+      <section id="section-weather" aria-label="Clima actual">
+        <h2><span aria-hidden="true">🌤</span> Condiciones Actuales <span class="badge-s1">S1</span></h2>
+
+        <div id="weather-loading" class="estado-cargando" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Obteniendo datos meteorológicos…</p>
+        </div>
+
+        <div id="weather-error" class="estado-error" role="alert" aria-live="assertive" hidden>
+          <p>⚠️ <span id="weather-error-msg">Error desconocido.</span></p>
+        </div>
+
+        <div id="weather-data" class="estado-datos" hidden>
+
+          <div id="weather-alerta" class="alerta-severa" role="alert" aria-live="assertive" hidden>
+            <p>🚨 <span id="weather-alerta-msg">Condición severa detectada.</span></p>
+          </div>
+
+          <table class="tabla-clima">
+            <caption>Parámetros meteorológicos actuales</caption>
+            <tbody>
+              <tr>
+                <th scope="row">🌡️ Temperatura</th>
+                <td><span id="val-temperatura">—</span> °C</td>
+              </tr>
+              <tr>
+                <th scope="row">💧 Humedad relativa</th>
+                <td><span id="val-humedad">—</span> %</td>
+              </tr>
+              <tr id="fila-viento">
+                <th scope="row">💨 Viento</th>
+                <td><span id="val-viento">—</span> kn</td>
+              </tr>
+              <tr>
+                <th scope="row">🧭 Dirección</th>
+                <td><span id="val-direccion">—</span> °</td>
+              </tr>
+              <tr>
+                <th scope="row">🌧️ Precipitación</th>
+                <td><span id="val-precipitacion">—</span> mm</td>
+              </tr>
+              <tr>
+                <th scope="row">📡 Condición WMO</th>
+                <td><span id="val-condicion">—</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <p class="timestamp-actualizacion">
+            Última actualización:
+            <time id="weather-updated-time" datetime="">—</time>
+          </p>
+
+        </div>
+      </section>
+
+      <!-- S2: Vuelos en Riesgo -->
+      <section id="section-flights" aria-label="Vuelos en riesgo">
+        <h2><span aria-hidden="true">✈️</span> Vuelos en Riesgo <span class="badge-s2">S2</span></h2>
+
+        <div id="flights-loading" class="estado-cargando" role="status" aria-live="polite">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Cruzando datos de vuelos…</p>
+        </div>
+
+        <div id="flights-error" class="estado-error" role="alert" aria-live="assertive" hidden>
+          <p>⚠️ <span id="flights-error-msg">Error desconocido.</span></p>
+        </div>
+
+        <div id="flights-data" class="estado-datos" hidden>
+          <p id="flights-resumen">—</p>
+          <ul id="flights-lista" aria-label="Lista de vuelos en riesgo"></ul>
+          <p id="flights-seguro" hidden>✅ Todas las operaciones de vuelo son seguras.</p>
+        </div>
+      </section>
+
+      <!-- S3: Log de Actualizaciones -->
+      <section id="section-log" aria-label="Log de actualizaciones de polling">
+        <h2><span aria-hidden="true">📋</span> Log de Actualizaciones <span class="badge-s3">S3</span></h2>
+        <ol id="update-log" aria-label="Historial de ciclos de polling" reversed></ol>
+      </section>
+
+    </main>
+
+    <!-- ======================================================
+         FOOTER
+         ====================================================== -->
+    <footer id="app-footer">
+      <p>Terminal Nova &copy; 2025 — MT-07 Fetch API &amp; Asincronía | Aeropuerto CCS | Datos: Open-Meteo</p>
+    </footer>
+
+  </body>
+</html>
