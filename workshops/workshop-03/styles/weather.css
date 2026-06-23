@@ -2,6 +2,7 @@
    weather.css — Torre Meteorológica | Terminal Nova MT-07
    Estilo: SCADA Blueprint — Plano, oscuro, técnico, minimalista.
    REGLA ABSOLUTA: cero colores hardcoded fuera de :root.
+   Nomenclatura: inglés, kebab-case.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -9,50 +10,53 @@
    -------------------------------------------------------------------------- */
 :root {
     /* Fondos */
-    --color-fondo-body:    #0b0f1a;
-    --color-fondo-panel:   #111827;
-    --color-fondo-tabla-par: #161d2e;
+    --color-bg-body:        #0b0f1a;
+    --color-bg-panel:       #111827;
+    --color-bg-table-even:  #161d2e;
 
     /* Texto */
-    --color-texto-base:    #94a3b8;
-    --color-texto-titulo:  #e2e8f0;
-    --color-texto-valor:   #f1f5f9;
-    --color-texto-etiqueta: #64748b;
+    --color-text-base:      #94a3b8;
+    --color-text-heading:   #e2e8f0;
+    --color-text-value:     #f1f5f9;
+    --color-text-label:     #64748b;
 
     /* Bordes */
-    --color-borde:         #1e293b;
-    --color-borde-activo:  #334155;
+    --color-border:         #1e293b;
+    --color-border-active:  #334155;
 
     /* Acento */
-    --color-acento:        #3b82f6;
-    --color-acento-tenue:  #1e3a5f;
+    --color-accent:         #3b82f6;
+    --color-accent-subtle:  #1e3a5f;
 
     /* Semánticos */
-    --color-exito:         #22c55e;
-    --color-exito-fondo:   #052e16;
-    --color-exito-borde:   #166534;
+    --color-success:        #22c55e;
+    --color-success-bg:     #052e16;
+    --color-success-border: #166534;
 
-    --color-peligro:       #ef4444;
-    --color-peligro-fondo: #1c0a0a;
-    --color-peligro-borde: #7f1d1d;
+    --color-danger:         #ef4444;
+    --color-danger-bg:      #1c0a0a;
+    --color-danger-border:  #7f1d1d;
 
-    --color-advertencia:   #f59e0b;
+    --color-warning:        #f59e0b;
 
     /* Estado del punto indicador */
-    --color-punto-inactivo: #334155;
+    --color-dot-inactive:   #334155;
+
+    /* Modal overlay */
+    --color-modal-bg:       rgba(11, 15, 26, 0.85);
 
     /* Tipografía */
-    --fuente-base:  'Courier New', Courier, monospace;
-    --fuente-ui:    system-ui, -apple-system, sans-serif;
+    --font-base:  'Courier New', Courier, monospace;
+    --font-ui:    system-ui, -apple-system, sans-serif;
 
     /* Espaciado base */
-    --espacio-sm:   0.5rem;
-    --espacio-md:   1rem;
-    --espacio-lg:   1.5rem;
-    --espacio-xl:   2rem;
+    --spacing-sm:   0.5rem;
+    --spacing-md:   1rem;
+    --spacing-lg:   1.5rem;
+    --spacing-xl:   2rem;
 
     /* Radio de borde */
-    --radio:        4px;
+    --radius:       4px;
 }
 
 /* --------------------------------------------------------------------------
@@ -71,9 +75,9 @@ html {
 }
 
 body {
-    font-family: var(--fuente-base);
-    background-color: var(--color-fondo-body);
-    color: var(--color-texto-base);
+    font-family: var(--font-base);
+    background-color: var(--color-bg-body);
+    color: var(--color-text-base);
     line-height: 1.6;
     min-height: 100vh;
     display: flex;
@@ -84,26 +88,26 @@ body {
    3. HEADER (S4)
    -------------------------------------------------------------------------- */
 #tower-header {
-    border-bottom: 1px solid var(--color-borde-activo);
-    padding: var(--espacio-md) var(--espacio-xl);
-    background-color: var(--color-fondo-panel);
+    border-bottom: 1px solid var(--color-border-active);
+    padding: var(--spacing-md) var(--spacing-xl);
+    background-color: var(--color-bg-panel);
 }
 
 #section-header h1 {
     font-size: 1.4rem;
-    color: var(--color-texto-titulo);
+    color: var(--color-text-heading);
     letter-spacing: 0.05em;
 }
 
 #section-header p,
 #section-header .load-info {
     font-size: 0.8rem;
-    color: var(--color-texto-etiqueta);
-    margin-top: var(--espacio-sm);
+    color: var(--color-text-label);
+    margin-top: var(--spacing-sm);
 }
 
 #section-header time {
-    color: var(--color-acento);
+    color: var(--color-accent);
 }
 
 /* Indicador de estado */
@@ -112,18 +116,18 @@ body {
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background-color: var(--color-punto-inactivo);
-    margin-top: var(--espacio-sm);
+    background-color: var(--color-dot-inactive);
+    margin-top: var(--spacing-sm);
     vertical-align: middle;
     transition: background-color 0.3s ease;
 }
 
-.status-dot.activo {
-    background-color: var(--color-exito);
+.status-dot.active {
+    background-color: var(--color-success);
 }
 
 .status-dot.error {
-    background-color: var(--color-peligro);
+    background-color: var(--color-danger);
 }
 
 /* --------------------------------------------------------------------------
@@ -137,8 +141,8 @@ body {
     grid-template-areas:
         "s1 s2"
         "s3 s3";
-    gap: var(--espacio-lg);
-    padding: var(--espacio-xl);
+    gap: var(--spacing-lg);
+    padding: var(--spacing-xl);
     max-width: 1200px;
     width: 100%;
     margin: 0 auto;
@@ -152,23 +156,23 @@ body {
    5. PANELES — Estilo común para las 3 secciones del main
    -------------------------------------------------------------------------- */
 #main-content section {
-    background-color: var(--color-fondo-panel);
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio);
-    padding: var(--espacio-lg);
+    background-color: var(--color-bg-panel);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--spacing-lg);
 }
 
 #main-content section h2 {
     font-size: 0.95rem;
-    color: var(--color-texto-titulo);
+    color: var(--color-text-heading);
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    border-bottom: 1px solid var(--color-borde);
-    padding-bottom: var(--espacio-sm);
-    margin-bottom: var(--espacio-md);
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
     display: flex;
     align-items: center;
-    gap: var(--espacio-sm);
+    gap: var(--spacing-sm);
 }
 
 /* Badges de sección */
@@ -177,48 +181,48 @@ body {
 .badge-s3 {
     font-size: 0.65rem;
     padding: 2px 6px;
-    border-radius: var(--radio);
+    border-radius: var(--radius);
     margin-left: auto;
     font-weight: bold;
 }
 
-.badge-s1 { background-color: var(--color-acento-tenue); color: var(--color-acento); }
-.badge-s2 { background-color: var(--color-peligro-fondo); color: var(--color-peligro); }
-.badge-s3 { background-color: var(--color-exito-fondo); color: var(--color-exito); }
+.badge-s1 { background-color: var(--color-accent-subtle); color: var(--color-accent); }
+.badge-s2 { background-color: var(--color-danger-bg);     color: var(--color-danger); }
+.badge-s3 { background-color: var(--color-success-bg);    color: var(--color-success); }
 
 /* --------------------------------------------------------------------------
-   6. ESTADOS DE UI — cargando / error / datos
+   6. ESTADOS DE UI — loading / error / data
    -------------------------------------------------------------------------- */
 [hidden] {
     display: none !important;
 }
 
 /* Estado: cargando */
-.estado-cargando {
+.state-loading {
     display: flex;
     align-items: center;
-    gap: var(--espacio-md);
-    color: var(--color-texto-etiqueta);
+    gap: var(--spacing-md);
+    color: var(--color-text-label);
     font-size: 0.85rem;
-    padding: var(--espacio-md) 0;
+    padding: var(--spacing-md) 0;
 }
 
 /* Estado: error */
-.estado-error {
-    padding: var(--espacio-md);
-    border: 1px solid var(--color-peligro-borde);
-    border-radius: var(--radio);
-    background-color: var(--color-peligro-fondo);
-    color: var(--color-peligro);
+.state-error {
+    padding: var(--spacing-md);
+    border: 1px solid var(--color-danger-border);
+    border-radius: var(--radius);
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger);
     font-size: 0.85rem;
     word-break: break-all;
 }
 
 /* Estado: datos (visible) */
-.estado-datos {
+.state-data {
     display: flex;
     flex-direction: column;
-    gap: var(--espacio-md);
+    gap: var(--spacing-md);
 }
 
 /* --------------------------------------------------------------------------
@@ -228,131 +232,131 @@ body {
     display: inline-block;
     width: 18px;
     height: 18px;
-    border: 2px solid var(--color-borde-activo);
-    border-top-color: var(--color-acento);
+    border: 2px solid var(--color-border-active);
+    border-top-color: var(--color-accent);
     border-radius: 50%;
-    animation: girar 0.8s linear infinite;
+    animation: spin 0.8s linear infinite;
     flex-shrink: 0;
 }
 
-@keyframes girar {
+@keyframes spin {
     to { transform: rotate(360deg); }
 }
 
 /* --------------------------------------------------------------------------
    8. S1 — TABLA DE CLIMA
    -------------------------------------------------------------------------- */
-.tabla-clima {
+.weather-table {
     width: 100%;
     border-collapse: collapse;
     font-size: 0.875rem;
 }
 
-.tabla-clima caption {
+.weather-table caption {
     text-align: left;
     font-size: 0.75rem;
-    color: var(--color-texto-etiqueta);
-    margin-bottom: var(--espacio-sm);
+    color: var(--color-text-label);
+    margin-bottom: var(--spacing-sm);
     caption-side: top;
 }
 
-.tabla-clima th,
-.tabla-clima td {
-    padding: 6px var(--espacio-sm);
-    border-bottom: 1px solid var(--color-borde);
+.weather-table th,
+.weather-table td {
+    padding: 6px var(--spacing-sm);
+    border-bottom: 1px solid var(--color-border);
     text-align: left;
     vertical-align: middle;
 }
 
-.tabla-clima tr:nth-child(even) {
-    background-color: var(--color-fondo-tabla-par);
+.weather-table tr:nth-child(even) {
+    background-color: var(--color-bg-table-even);
 }
 
-.tabla-clima th {
-    color: var(--color-texto-etiqueta);
+.weather-table th {
+    color: var(--color-text-label);
     font-weight: normal;
     width: 55%;
 }
 
-.tabla-clima td {
-    color: var(--color-texto-valor);
+.weather-table td {
+    color: var(--color-text-value);
     font-weight: bold;
 }
 
 /* Fila de viento en condición crítica */
-#fila-viento.critico td {
-    color: var(--color-peligro);
+#row-wind.critical td {
+    color: var(--color-danger);
 }
 
 /* Alerta severa */
-.alerta-severa {
-    border: 1px solid var(--color-peligro-borde);
-    background-color: var(--color-peligro-fondo);
-    border-radius: var(--radio);
-    padding: var(--espacio-sm) var(--espacio-md);
-    color: var(--color-peligro);
+.severe-alert {
+    border: 1px solid var(--color-danger-border);
+    background-color: var(--color-danger-bg);
+    border-radius: var(--radius);
+    padding: var(--spacing-sm) var(--spacing-md);
+    color: var(--color-danger);
     font-size: 0.85rem;
     font-weight: bold;
 }
 
 /* Panel S1 en alerta */
-#section-weather.panel-alerta {
-    border-color: var(--color-peligro-borde);
+#section-weather.panel-alert {
+    border-color: var(--color-danger-border);
 }
 
 /* Timestamp de actualización */
-.timestamp-actualizacion {
+.update-timestamp {
     font-size: 0.75rem;
-    color: var(--color-texto-etiqueta);
-    border-top: 1px solid var(--color-borde);
-    padding-top: var(--espacio-sm);
+    color: var(--color-text-label);
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--spacing-sm);
 }
 
-.timestamp-actualizacion time {
-    color: var(--color-acento);
+.update-timestamp time {
+    color: var(--color-accent);
 }
 
 /* --------------------------------------------------------------------------
    9. S2 — VUELOS EN RIESGO
    -------------------------------------------------------------------------- */
-#flights-resumen {
+#flights-summary {
     font-size: 0.8rem;
-    color: var(--color-texto-etiqueta);
-    margin-bottom: var(--espacio-sm);
+    color: var(--color-text-label);
+    margin-bottom: var(--spacing-sm);
 }
 
-#flights-lista {
+#flights-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: var(--espacio-sm);
+    gap: var(--spacing-sm);
 }
 
-.vuelo-riesgo {
-    border: 1px solid var(--color-peligro-borde);
-    background-color: var(--color-peligro-fondo);
-    border-radius: var(--radio);
-    padding: var(--espacio-sm) var(--espacio-md);
+.flight-risk {
+    border: 1px solid var(--color-danger-border);
+    background-color: var(--color-danger-bg);
+    border-radius: var(--radius);
+    padding: var(--spacing-sm) var(--spacing-md);
     font-size: 0.85rem;
 }
 
-.vuelo-riesgo strong {
-    color: var(--color-peligro);
+.flight-risk strong {
+    color: var(--color-danger);
     display: block;
 }
 
-.vuelo-riesgo span {
-    color: var(--color-texto-etiqueta);
+.flight-risk span {
+    color: var(--color-text-label);
     font-size: 0.78rem;
 }
 
-#flights-seguro {
-    color: var(--color-exito);
+#flights-clear {
+    color: var(--color-success);
     font-size: 0.85rem;
-    padding: var(--espacio-sm) var(--espacio-md);
-    border: 1px solid var(--color-exito-borde);
-    background-color: var(--color-exito-fondo);
-    border-radius: var(--radio);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 1px solid var(--color-success-border);
+    background-color: var(--color-success-bg);
+    border-radius: var(--radius);
 }
 
 /* --------------------------------------------------------------------------
@@ -365,45 +369,45 @@ body {
     gap: 4px;
 }
 
-.log-entrada {
+.log-entry {
     display: flex;
     align-items: baseline;
-    gap: var(--espacio-sm);
+    gap: var(--spacing-sm);
     font-size: 0.8rem;
-    padding: 4px var(--espacio-sm);
-    border-radius: var(--radio);
+    padding: 4px var(--spacing-sm);
+    border-radius: var(--radius);
     border-left: 3px solid transparent;
 }
 
-.log-exito {
-    border-left-color: var(--color-exito);
-    background-color: var(--color-exito-fondo);
+.log-success {
+    border-left-color: var(--color-success);
+    background-color: var(--color-success-bg);
 }
 
 .log-error {
-    border-left-color: var(--color-peligro);
-    background-color: var(--color-peligro-fondo);
+    border-left-color: var(--color-danger);
+    background-color: var(--color-danger-bg);
 }
 
-.log-entrada time {
-    color: var(--color-texto-etiqueta);
+.log-entry time {
+    color: var(--color-text-label);
     font-size: 0.75rem;
     flex-shrink: 0;
     min-width: 5rem;
 }
 
-.log-exito .log-msg  { color: var(--color-texto-base); }
-.log-error .log-msg  { color: var(--color-peligro); }
+.log-success .log-msg { color: var(--color-text-base); }
+.log-error   .log-msg { color: var(--color-danger); }
 
 /* --------------------------------------------------------------------------
    11. FOOTER
    -------------------------------------------------------------------------- */
 #app-footer {
-    border-top: 1px solid var(--color-borde);
-    padding: var(--espacio-md) var(--espacio-xl);
+    border-top: 1px solid var(--color-border);
+    padding: var(--spacing-md) var(--spacing-xl);
     text-align: center;
     font-size: 0.75rem;
-    color: var(--color-texto-etiqueta);
+    color: var(--color-text-label);
 }
 
 /* --------------------------------------------------------------------------
@@ -416,7 +420,7 @@ body {
             "s1"
             "s2"
             "s3";
-        padding: var(--espacio-md);
+        padding: var(--spacing-md);
     }
 }
 
@@ -426,6 +430,302 @@ body {
 @media (prefers-reduced-motion: reduce) {
     .spinner {
         animation: none;
-        border-top-color: var(--color-acento);
+        border-top-color: var(--color-accent);
     }
+}
+
+/* ==========================================================================
+   NUEVAS REGLAS — Defensa Express #4 (R01–R06)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   R01 — Botón de preguntas en footer
+   -------------------------------------------------------------------------- */
+#btn-questions {
+    margin-top: var(--spacing-sm);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-accent-subtle);
+    color: var(--color-accent);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    font-family: var(--font-base);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#btn-questions:hover {
+    background-color: var(--color-accent);
+    color: var(--color-bg-body);
+}
+
+/* --------------------------------------------------------------------------
+   R02/R03 — Modal de detalle de vuelo
+   -------------------------------------------------------------------------- */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: var(--color-modal-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+}
+
+.modal-box {
+    background-color: var(--color-bg-panel);
+    border: 1px solid var(--color-border-active);
+    border-radius: var(--radius);
+    padding: var(--spacing-lg);
+    width: min(520px, 92vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.modal-box h3 {
+    font-size: 1rem;
+    color: var(--color-text-heading);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-right: 2rem;
+}
+
+.modal-close {
+    position: absolute;
+    top: var(--spacing-md);
+    right: var(--spacing-md);
+    background: none;
+    border: none;
+    color: var(--color-text-label);
+    font-size: 1.3rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: var(--radius);
+}
+
+.modal-close:hover {
+    color: var(--color-text-heading);
+    background-color: var(--color-border);
+}
+
+/* --------------------------------------------------------------------------
+   R03 — Formulario de desvío dentro del modal
+   -------------------------------------------------------------------------- */
+.form-divert {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--spacing-md);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+}
+
+.form-divert h4 {
+    font-size: 0.85rem;
+    color: var(--color-warning);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.form-field label {
+    font-size: 0.78rem;
+    color: var(--color-text-label);
+}
+
+.form-field textarea,
+.form-field select {
+    background-color: var(--color-bg-body);
+    border: 1px solid var(--color-border-active);
+    border-radius: var(--radius);
+    color: var(--color-text-value);
+    font-family: var(--font-base);
+    font-size: 0.85rem;
+    padding: var(--spacing-sm);
+    resize: vertical;
+    transition: border-color 0.2s ease;
+}
+
+.form-field textarea:focus,
+.form-field select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+}
+
+/* Campo con error de validación */
+.form-field textarea.field-invalid,
+.form-field select.field-invalid {
+    border-color: var(--color-danger-border);
+}
+
+.field-error {
+    font-size: 0.75rem;
+    color: var(--color-danger);
+}
+
+.btn-action {
+    align-self: flex-start;
+    padding: var(--spacing-sm) var(--spacing-lg);
+    background-color: var(--color-accent);
+    color: var(--color-bg-body);
+    border: none;
+    border-radius: var(--radius);
+    font-family: var(--font-base);
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: opacity 0.2s ease;
+}
+
+.btn-action:hover {
+    opacity: 0.85;
+}
+
+.btn-action:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* --------------------------------------------------------------------------
+   R02 — Estados visuales de vuelos en la lista (DIVERTED / DEPARTED)
+   -------------------------------------------------------------------------- */
+.flight-risk.diverted {
+    border-color: var(--color-warning);
+    background-color: var(--color-bg-body);
+}
+
+.flight-risk.diverted strong {
+    color: var(--color-warning);
+}
+
+.flight-risk.departed {
+    border-color: var(--color-border-active);
+    background-color: var(--color-bg-body);
+    opacity: 0.6;
+}
+
+.flight-risk.departed strong {
+    color: var(--color-text-label);
+}
+
+/* Cursor pointer para elementos clickeables del S2 */
+.flight-clickable {
+    cursor: pointer;
+    transition: border-color 0.15s ease;
+}
+
+.flight-clickable:hover {
+    border-color: var(--color-accent);
+}
+
+/* --------------------------------------------------------------------------
+   R04 — Countdown de Rate Limiting (429)
+   -------------------------------------------------------------------------- */
+#retry-countdown {
+    display: none;
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-panel);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--radius);
+    color: var(--color-warning);
+    font-size: 0.85rem;
+    text-align: center;
+    margin: var(--spacing-sm) var(--spacing-xl);
+}
+
+#retry-countdown.visible {
+    display: block;
+}
+
+/* --------------------------------------------------------------------------
+   R05 — data-state="partial" y data-state="error" en secciones S1 / S2
+   -------------------------------------------------------------------------- */
+[data-state="partial"] {
+    border-color: var(--color-warning) !important;
+    position: relative;
+}
+
+[data-state="partial"]::after {
+    content: "PARCIAL";
+    position: absolute;
+    top: var(--spacing-sm);
+    right: var(--spacing-sm);
+    font-size: 0.6rem;
+    font-weight: bold;
+    letter-spacing: 0.1em;
+    color: var(--color-warning);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--radius);
+    padding: 1px 5px;
+}
+
+[data-state="error"] {
+    border-color: var(--color-danger-border) !important;
+}
+
+/* Mensaje de error parcial dentro de sección */
+.partial-notice {
+    font-size: 0.78rem;
+    color: var(--color-warning);
+    border: 1px solid var(--color-warning);
+    border-radius: var(--radius);
+    padding: var(--spacing-sm) var(--spacing-md);
+    background-color: var(--color-bg-body);
+}
+
+/* --------------------------------------------------------------------------
+   R06 — Panel de preguntas de verificación (AES-GCM)
+   -------------------------------------------------------------------------- */
+#questions-panel {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 150;
+    padding: var(--spacing-md) var(--spacing-xl);
+}
+
+.questions-inner {
+    background-color: var(--color-bg-panel);
+    border: 1px solid var(--color-accent);
+    border-radius: var(--radius);
+    padding: var(--spacing-lg);
+    max-width: 900px;
+    margin: 0 auto;
+    position: relative;
+    max-height: 60vh;
+    overflow-y: auto;
+}
+
+.questions-inner h3 {
+    font-size: 0.95rem;
+    color: var(--color-accent);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: var(--spacing-md);
+    padding-right: 2rem;
+}
+
+/* Lista de preguntas descifradas */
+.questions-list {
+    list-style: decimal;
+    padding-left: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-sm);
+}
+
+.questions-list li {
+    font-size: 0.875rem;
+    color: var(--color-text-base);
+    line-height: 1.5;
 }

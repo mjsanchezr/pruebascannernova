@@ -34,55 +34,55 @@
     <main id="main-content">
 
       <!-- S1: Clima Actual -->
-      <section id="section-weather" aria-label="Clima actual">
+      <section id="section-weather" aria-label="Clima actual" data-state="">
         <h2><span aria-hidden="true">🌤</span> Condiciones Actuales <span class="badge-s1">S1</span></h2>
 
-        <div id="weather-loading" class="estado-cargando" role="status" aria-live="polite">
+        <div id="weather-loading" class="state-loading" role="status" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>
           <p>Obteniendo datos meteorológicos…</p>
         </div>
 
-        <div id="weather-error" class="estado-error" role="alert" aria-live="assertive" hidden>
+        <div id="weather-error" class="state-error" role="alert" aria-live="assertive" hidden>
           <p>⚠️ <span id="weather-error-msg">Error desconocido.</span></p>
         </div>
 
-        <div id="weather-data" class="estado-datos" hidden>
+        <div id="weather-data" class="state-data" hidden>
 
-          <div id="weather-alerta" class="alerta-severa" role="alert" aria-live="assertive" hidden>
-            <p>🚨 <span id="weather-alerta-msg">Condición severa detectada.</span></p>
+          <div id="weather-alert" class="severe-alert" role="alert" aria-live="assertive" hidden>
+            <p>🚨 <span id="weather-alert-msg">Condición severa detectada.</span></p>
           </div>
 
-          <table class="tabla-clima">
+          <table class="weather-table">
             <caption>Parámetros meteorológicos actuales</caption>
             <tbody>
               <tr>
                 <th scope="row">🌡️ Temperatura</th>
-                <td><span id="val-temperatura">—</span> °C</td>
+                <td><span id="val-temperature">—</span> °C</td>
               </tr>
               <tr>
                 <th scope="row">💧 Humedad relativa</th>
-                <td><span id="val-humedad">—</span> %</td>
+                <td><span id="val-humidity">—</span> %</td>
               </tr>
-              <tr id="fila-viento">
+              <tr id="row-wind">
                 <th scope="row">💨 Viento</th>
-                <td><span id="val-viento">—</span> kn</td>
+                <td><span id="val-wind">—</span> kn</td>
               </tr>
               <tr>
                 <th scope="row">🧭 Dirección</th>
-                <td><span id="val-direccion">—</span> °</td>
+                <td><span id="val-direction">—</span> °</td>
               </tr>
               <tr>
                 <th scope="row">🌧️ Precipitación</th>
-                <td><span id="val-precipitacion">—</span> mm</td>
+                <td><span id="val-precipitation">—</span> mm</td>
               </tr>
               <tr>
                 <th scope="row">📡 Condición WMO</th>
-                <td><span id="val-condicion">—</span></td>
+                <td><span id="val-condition">—</span></td>
               </tr>
             </tbody>
           </table>
 
-          <p class="timestamp-actualizacion">
+          <p class="update-timestamp">
             Última actualización:
             <time id="weather-updated-time" datetime="">—</time>
           </p>
@@ -91,22 +91,22 @@
       </section>
 
       <!-- S2: Vuelos en Riesgo -->
-      <section id="section-flights" aria-label="Vuelos en riesgo">
+      <section id="section-flights" aria-label="Vuelos en riesgo" data-state="">
         <h2><span aria-hidden="true">✈️</span> Vuelos en Riesgo <span class="badge-s2">S2</span></h2>
 
-        <div id="flights-loading" class="estado-cargando" role="status" aria-live="polite">
+        <div id="flights-loading" class="state-loading" role="status" aria-live="polite">
           <span class="spinner" aria-hidden="true"></span>
           <p>Cruzando datos de vuelos…</p>
         </div>
 
-        <div id="flights-error" class="estado-error" role="alert" aria-live="assertive" hidden>
+        <div id="flights-error" class="state-error" role="alert" aria-live="assertive" hidden>
           <p>⚠️ <span id="flights-error-msg">Error desconocido.</span></p>
         </div>
 
-        <div id="flights-data" class="estado-datos" hidden>
-          <p id="flights-resumen">—</p>
-          <ul id="flights-lista" aria-label="Lista de vuelos en riesgo"></ul>
-          <p id="flights-seguro" hidden>✅ Todas las operaciones de vuelo son seguras.</p>
+        <div id="flights-data" class="state-data" hidden>
+          <p id="flights-summary">—</p>
+          <ul id="flights-list" aria-label="Lista de vuelos en riesgo"></ul>
+          <p id="flights-clear" hidden>✅ Todas las operaciones de vuelo son seguras.</p>
         </div>
       </section>
 
@@ -123,7 +123,83 @@
          ====================================================== -->
     <footer id="app-footer">
       <p>Terminal Nova &copy; 2025 — MT-07 Fetch API &amp; Asincronía | Aeropuerto CCS | Datos: Open-Meteo</p>
+      <button id="btn-questions" type="button">🔑 Obtener Preguntas de Verificación</button>
     </footer>
+
+    <!-- ======================================================
+         MODAL — R02/R03: Detalle de vuelo on-demand
+         ====================================================== -->
+    <div id="modal-flight" class="modal-overlay" hidden role="dialog" aria-modal="true" aria-labelledby="modal-flight-title">
+      <div class="modal-box">
+        <button id="modal-close" class="modal-close" type="button" aria-label="Cerrar panel de vuelo">&times;</button>
+        <h3 id="modal-flight-title">Detalle de Vuelo</h3>
+
+        <div id="modal-loading" class="state-loading" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Consultando vuelo…</p>
+        </div>
+
+        <div id="modal-error" class="state-error" role="alert" hidden>
+          <p>⚠️ <span id="modal-error-msg">Error.</span></p>
+        </div>
+
+        <div id="modal-data" hidden>
+          <table class="weather-table">
+            <tbody>
+              <tr><th scope="row">Flight ID</th><td id="modal-flight-id">—</td></tr>
+              <tr><th scope="row">Aerolínea</th><td id="modal-airline">—</td></tr>
+              <tr><th scope="row">Destino</th><td id="modal-destination">—</td></tr>
+              <tr><th scope="row">Gate</th><td id="modal-gate">—</td></tr>
+              <tr><th scope="row">Salida</th><td id="modal-departure">—</td></tr>
+              <tr><th scope="row">Estado</th><td id="modal-status">—</td></tr>
+              <tr id="modal-row-diverted" hidden><th scope="row">Desviado por</th><td id="modal-diverted-by">—</td></tr>
+              <tr id="modal-row-alt" hidden><th scope="row">Aeropuerto alt.</th><td id="modal-alt">—</td></tr>
+            </tbody>
+          </table>
+
+          <!-- R03: Formulario de desvío (solo visible si ON_TIME / DELAYED / BOARDING) -->
+          <form id="form-divert" class="form-divert" hidden novalidate>
+            <h4>Acción de Desvío</h4>
+            <div class="form-field">
+              <label for="input-reason">Motivo (mín. 10 caracteres)</label>
+              <textarea id="input-reason" name="reason" rows="3" minlength="10" required></textarea>
+              <span id="error-reason" class="field-error" hidden></span>
+            </div>
+            <div class="form-field">
+              <label for="select-airport">Aeropuerto Alterno</label>
+              <select id="select-airport" name="alternateAirport" required>
+                <option value="">— Seleccionar —</option>
+                <option value="BOG">BOG — El Dorado, Bogotá</option>
+                <option value="MIA">MIA — Miami International</option>
+                <option value="PTY">PTY — Tocumen, Panamá</option>
+                <option value="SCL">SCL — Arturo Merino, Santiago</option>
+                <option value="MAD">MAD — Barajas, Madrid</option>
+                <option value="GIG">GIG — Galeão, Río de Janeiro</option>
+                <option value="EZE">EZE — Ezeiza, Buenos Aires</option>
+                <option value="MEX">MEX — Benito Juárez, México</option>
+              </select>
+              <span id="error-airport" class="field-error" hidden></span>
+            </div>
+            <div id="error-409" class="state-error" hidden></div>
+            <button id="btn-divert" type="submit" class="btn-action">Ejecutar Desvío</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PANEL — R06: Preguntas de verificación (AES-GCM)
+         ====================================================== -->
+    <div id="questions-panel" hidden>
+      <div class="questions-inner">
+        <button id="questions-close" type="button" class="modal-close" aria-label="Cerrar panel de preguntas">&times;</button>
+        <h3>Preguntas de Verificación</h3>
+        <div id="questions-content" class="state-loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Descifrado AES-GCM en progreso…</p>
+        </div>
+      </div>
+    </div>
 
   </body>
 </html>
