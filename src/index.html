@@ -14,6 +14,40 @@
     <!-- Checkbox Hack: Permite mantener estado (checked/unchecked) en CSS puro, posibilitando el cambio de tema sin depender de JavaScript. Accesibilidad: aria-label provee contexto a lectores de pantalla. -->
     <input type="checkbox" id="theme-toggle" class="theme-toggle-input" aria-label="Toggle dark mode" />
 
+    <!-- ============================================== -->
+    <!-- LOGIN OVERLAY                                  -->
+    <!-- ============================================== -->
+    <dialog id="login-screen" class="login-modal" open>
+      <div class="login-card">
+        <header class="login-header">
+          <div class="login-logo" aria-hidden="true">◈</div>
+          <h1 class="login-title">Escáner Nova</h1>
+          <p class="login-subtitle">Sistema de Inspección de Equipaje</p>
+        </header>
+
+        <form id="login-form" class="login-form" novalidate>
+          <div class="form-field">
+            <label for="input-node-id">Node ID</label>
+            <input id="input-node-id" type="text" name="nodeId" autocomplete="username" placeholder="SCANNER-01" required aria-required="true" />
+          </div>
+
+          <div class="form-field">
+            <label for="input-node-secret">Node Secret</label>
+            <input id="input-node-secret" type="password" name="nodeSecret" autocomplete="current-password" placeholder="••••••••" required aria-required="true" />
+          </div>
+
+          <div id="login-error" class="login-error" role="alert" aria-live="assertive" hidden>
+            <span id="login-error-msg">Error de autenticación.</span>
+          </div>
+
+          <button id="btn-login" type="submit" class="primary-btn flex-center">
+            <span id="btn-login-text">Iniciar Sesión</span>
+            <span id="btn-login-spinner" class="spinner" aria-hidden="true" hidden></span>
+          </button>
+        </form>
+      </div>
+    </dialog>
+
     <!-- Contenedor principal para delegar los estilos temáticos mediante variables CSS basándose en el estado del checkbox hermano -->
     <div class="app-wrapper">
         <div class="global-controls flex-end">
@@ -74,7 +108,7 @@
         <!-- ============================================== -->
         <!-- SCADA CONSOLE (Desktop)                        -->
         <!-- ============================================== -->
-        <div id="scada-console" class="scada-console">
+        <div id="scada-console" class="scada-console" hidden>
             <header class="scada-header flex-between">
                 <h1>SCADA Control — BHS</h1>
                 <div class="system-status flex-center">
@@ -92,9 +126,50 @@
                 </aside>
 
                 <main class="scada-main">
-                    <section class="monitor-section flex-column">
-                        <h2>Live Baggage Monitor</h2>
-                        <div id="scada-baggage-grid" class="baggage-grid"></div>
+                    <!-- Sección de Escáner Nova -->
+                    <section class="scanner-section flex-column">
+                        <header class="scanner-header flex-between">
+                            <h2>Inspection Scanner</h2>
+                            <div class="scanner-meta flex-center">
+                                <span class="meta-label">Puntaje:</span>
+                                <strong id="display-score" class="meta-value score-value">0</strong>
+                            </div>
+                        </header>
+                        
+                        <!-- Contenedor principal del escáner y controles -->
+                        <div class="scanner-layout">
+                            <aside class="scanner-controls flex-column">
+                                <div class="timer-panel">
+                                    <p class="timer-label">Tiempo restante</p>
+                                    <time id="bag-timer" class="bag-timer" datetime="">--:--</time>
+                                    <div id="timer-bar-track" class="timer-bar-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                                        <div id="timer-bar-fill" class="timer-bar-fill"></div>
+                                    </div>
+                                </div>
+                                <button id="btn-pass" type="button" class="btn-pass" disabled>
+                                    Siguiente Equipaje
+                                </button>
+                                <div id="bag-info" class="bag-info">
+                                    <p class="bag-info-label">Maleta actual</p>
+                                    <span id="display-bag-id" class="bag-info-value">—</span>
+                                </div>
+                            </aside>
+
+                            <div class="scanner-viewport flex-center">
+                                <!-- Estado: esperando maleta -->
+                                <div id="state-waiting" class="scanner-state flex-column flex-center" role="status">
+                                    <div class="waiting-icon" aria-hidden="true">📡</div>
+                                    <p>Esperando equipaje…</p>
+                                </div>
+                                <!-- Estado: cargando ítems -->
+                                <div id="state-loading" class="scanner-state flex-column flex-center" hidden role="status">
+                                    <span class="spinner spinner-large" aria-hidden="true"></span>
+                                    <p>Descifrando ítems…</p>
+                                </div>
+                                <!-- Contenedor de ítems -->
+                                <div id="bag-container" class="bag-container" hidden role="list" aria-label="Ítems del equipaje actual"></div>
+                            </div>
+                        </div>
                     </section>
                 </main>
 
