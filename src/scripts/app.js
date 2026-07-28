@@ -293,6 +293,8 @@ function startScannerConnections(nodeId, nodeSecret) {
 
     eventSource.addEventListener("bag:new", async (event) => {
         const data = JSON.parse(event.data);
+        if (data.id === currentBagId) return; // Defensa contra re-renderizado
+        
         currentBagId = data.id;
         bagExpiresAt = new Date(data.expiresAt).getTime();
         
@@ -317,18 +319,6 @@ function startScannerConnections(nodeId, nodeSecret) {
                 const itemWrapper = document.createElement("div");
                 itemWrapper.className = "bag-item item-normal";
                 itemWrapper.setAttribute("data-item-id", item.itemId);
-                
-                if (item.x !== undefined && item.y !== undefined) {
-                    itemWrapper.style.left = `${item.x}%`;
-                    itemWrapper.style.top = `${item.y}%`;
-                } else {
-                    itemWrapper.style.left = `${Math.random() * 80 + 10}%`;
-                    itemWrapper.style.top = `${Math.random() * 80 + 10}%`;
-                }
-                
-                if (item.width) itemWrapper.style.width = `${item.width}px`;
-                if (item.height) itemWrapper.style.height = `${item.height}px`;
-                
                 itemWrapper.innerHTML = item.svgContent;
                 bagContainer.appendChild(itemWrapper);
             });
