@@ -18,34 +18,36 @@
     <!-- LOGIN OVERLAY                                  -->
     <!-- ============================================== -->
     <dialog id="login-screen" class="login-modal" open>
-      <div class="login-card">
-        <header class="login-header">
-          <div class="login-logo" aria-hidden="true">◈</div>
-          <h1 class="login-title">Escáner Nova</h1>
-          <p class="login-subtitle">Sistema de Inspección de Equipaje</p>
-        </header>
+        <div class="login-card">
+            <header class="login-header">
+                <div class="login-logo" aria-hidden="true">◈</div>
+                <h1 class="login-title">Escáner Nova</h1>
+                <p class="login-subtitle">Sistema de Inspección de Equipaje</p>
+            </header>
 
-        <form id="login-form" class="login-form" novalidate>
-          <div class="form-field">
-            <label for="input-node-id">Node ID</label>
-            <input id="input-node-id" type="text" name="nodeId" autocomplete="username" placeholder="SCANNER-01" required aria-required="true" />
-          </div>
+            <form id="login-form" class="login-form" novalidate>
+                <div class="form-field">
+                    <label for="input-node-id">Node ID</label>
+                    <input id="input-node-id" type="text" name="nodeId" autocomplete="username" placeholder="SCANNER-01"
+                        required aria-required="true" />
+                </div>
 
-          <div class="form-field">
-            <label for="input-node-secret">Node Secret</label>
-            <input id="input-node-secret" type="password" name="nodeSecret" autocomplete="current-password" placeholder="••••••••" required aria-required="true" />
-          </div>
+                <div class="form-field">
+                    <label for="input-node-secret">Node Secret</label>
+                    <input id="input-node-secret" type="password" name="nodeSecret" autocomplete="current-password"
+                        placeholder="••••••••" required aria-required="true" />
+                </div>
 
-          <div id="login-error" class="login-error" role="alert" aria-live="assertive" hidden>
-            <span id="login-error-msg">Error de autenticación.</span>
-          </div>
+                <div id="login-error" class="login-error" role="alert" aria-live="assertive" hidden>
+                    <span id="login-error-msg">Error de autenticación.</span>
+                </div>
 
-          <button id="btn-login" type="submit" class="primary-btn flex-center">
-            <span id="btn-login-text">Iniciar Sesión</span>
-            <span id="btn-login-spinner" class="spinner" aria-hidden="true" hidden></span>
-          </button>
-        </form>
-      </div>
+                <button id="btn-login" type="submit" class="primary-btn flex-center">
+                    <span id="btn-login-text">Iniciar Sesión</span>
+                    <span id="btn-login-spinner" class="spinner" aria-hidden="true" hidden></span>
+                </button>
+            </form>
+        </div>
     </dialog>
 
     <!-- Contenedor principal para delegar los estilos temáticos mediante variables CSS basándose en el estado del checkbox hermano -->
@@ -110,18 +112,40 @@
         <!-- ============================================== -->
         <div id="scada-console" class="scada-console" hidden>
             <header class="scada-header flex-between">
-                <h1>SCADA Control — BHS</h1>
+                <h1>SCADA Control · BHS</h1>
                 <div class="system-status flex-center">
+                    <!-- Indicador de estado de las conexiones en tiempo real (SSE + WebSocket) -->
+                    <span id="conn-indicator" class="conn-indicator conn-down" role="status" aria-live="polite">
+                        <span class="conn-dot" aria-hidden="true"></span>
+                        <span id="conn-label" class="conn-label">Desconectado</span>
+                    </span>
                     <!-- Uso obligatorio de texto alternativo (alt) para imágenes, fundamental en WCAG -->
                     <img src="assets/status-ok.svg" alt="System status: Operational" class="status-icon" />
+                    <button id="btn-exit" type="button" class="btn-exit">Salir</button>
                 </div>
             </header>
 
             <div class="scada-layout">
                 <!-- <aside> semántico para contenido tangencial, en este caso los filtros y navegación lateral -->
-                <aside class="scada-sidebar" role="region" aria-label="SCADA Navigation Sidebar">
-                    <nav aria-label="SCADA Navigation">
-                        <ul id="scada-filters" class="filter-list flex-column"></ul>
+                <aside class="scada-sidebar" role="region" aria-label="Panel de instrucciones del operador">
+                    <nav aria-label="Protocolo de inspección">
+                        <section class="ops-guide">
+                            <h2>Protocolo de Inspección</h2>
+                            <ol class="ops-steps">
+                                <li>Analiza los ítems descifrados de cada maleta.</li>
+                                <li>Toca los objetos <strong>prohibidos</strong> para marcarlos.</li>
+                                <li>Pulsa <strong>Siguiente Equipaje</strong> para despachar.</li>
+                            </ol>
+                            <h3 class="legend-title">Leyenda</h3>
+                            <ul id="scada-filters" class="legend-list flex-column">
+                                <li class="legend-item"><span class="legend-swatch swatch-correct"
+                                        aria-hidden="true"></span> Acierto: prohibido detectado</li>
+                                <li class="legend-item"><span class="legend-swatch swatch-incorrect"
+                                        aria-hidden="true"></span> Error: objeto permitido</li>
+                                <li class="legend-item"><span class="legend-swatch swatch-pending"
+                                        aria-hidden="true"></span> Marcado: esperando veredicto</li>
+                            </ul>
+                        </section>
                     </nav>
                 </aside>
 
@@ -135,23 +159,31 @@
                                 <strong id="display-score" class="meta-value score-value">0</strong>
                             </div>
                         </header>
-                        
+
                         <!-- Contenedor principal del escáner y controles -->
                         <div class="scanner-layout">
                             <aside class="scanner-controls flex-column">
                                 <div class="timer-panel">
                                     <p class="timer-label">Tiempo restante</p>
                                     <time id="bag-timer" class="bag-timer" datetime="">--:--</time>
-                                    <div id="timer-bar-track" class="timer-bar-track" role="progressbar" aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
+                                    <div id="timer-bar-track" class="timer-bar-track" role="progressbar"
+                                        aria-valuenow="100" aria-valuemin="0" aria-valuemax="100">
                                         <div id="timer-bar-fill" class="timer-bar-fill"></div>
                                     </div>
                                 </div>
                                 <button id="btn-pass" type="button" class="btn-pass" disabled>
-                                    Siguiente Equipaje
+                                    <span class="btn-pass-title">Siguiente Equipaje</span>
+                                    <span class="btn-pass-hint">Despacha y penaliza prohibidos sin marcar</span>
+                                </button>
+                                <button id="btn-restart" type="button" class="btn-restart">
+                                    <span class="btn-restart-title">Jugar de Nuevo</span>
+                                    <span class="btn-restart-hint">Reinicia la partida desde cero</span>
                                 </button>
                                 <div id="bag-info" class="bag-info">
                                     <p class="bag-info-label">Maleta actual</p>
-                                    <span id="display-bag-id" class="bag-info-value">—</span>
+                                    <span id="display-bag-id" class="bag-info-value">Ninguna</span>
+                                    <p class="bag-info-label marked-label">Ítems marcados</p>
+                                    <span id="display-marked" class="bag-info-value marked-value">0 / 0</span>
                                 </div>
                             </aside>
 
@@ -162,12 +194,14 @@
                                     <p>Esperando equipaje…</p>
                                 </div>
                                 <!-- Estado: cargando ítems -->
-                                <div id="state-loading" class="scanner-state flex-column flex-center" hidden role="status">
+                                <div id="state-loading" class="scanner-state flex-column flex-center" hidden
+                                    role="status">
                                     <span class="spinner spinner-large" aria-hidden="true"></span>
                                     <p>Descifrando ítems…</p>
                                 </div>
                                 <!-- Contenedor de ítems -->
-                                <div id="bag-container" class="bag-container" hidden role="list" aria-label="Ítems del equipaje actual"></div>
+                                <div id="bag-container" class="bag-container" hidden role="list"
+                                    aria-label="Ítems del equipaje actual"></div>
                             </div>
                         </div>
                     </section>
